@@ -1,0 +1,597 @@
+{
+ "skinny_blank": {
+  "head_x": 159.8,
+  "w": 309,
+  "h": 709
+ },
+ "skinny_struggle": {
+  "head_x": 163.1,
+  "w": 309,
+  "h": 676
+ },
+ "skinny_proud": {
+  "head_x": 158.3,
+  "w": 325,
+  "h": 714
+ },
+ "skinny_smug": {
+  "head_x": 153.0,
+  "w": 305,
+  "h": 710
+ },
+ "jacked_flex": {
+  "head_x": 323.6,
+  "w": 654,
+  "h": 914
+ },
+ "jacked_crossed": {
+  "head_x": 200.1,
+  "w": 438,
+  "h": 912
+ },
+ "jacked_stand": {
+  "head_x": 280.7,
+  "w": 550,
+  "h": 915
+ },
+ "skinny_walk0": {
+  "head_x": 113.3,
+  "w": 248,
+  "h": 483
+ },
+ "skinny_walk1": {
+  "head_x": 91.0,
+  "w": 195,
+  "h": 483
+ },
+ "skinny_walk2": {
+  "head_x": 90.8,
+  "w": 194,
+  "h": 483
+ },
+ "skinny_walk3": {
+  "head_x": 111.3,
+  "w": 230,
+  "h": 483
+ },
+ "skinny_walk4": {
+  "head_x": 116.3,
+  "w": 248,
+  "h": 483
+ },
+ "skinny_walk5": {
+  "head_x": 92.5,
+  "w": 198,
+  "h": 483
+ },
+ "jacked_walk0": {
+  "head_x": 123.9,
+  "w": 273,
+  "h": 545
+ },
+ "jacked_walk1": {
+  "head_x": 93.1,
+  "w": 180,
+  "h": 545
+ },
+ "jacked_walk2": {
+  "head_x": 92.8,
+  "w": 180,
+  "h": 545
+ },
+ "jacked_walk3": {
+  "head_x": 132.4,
+  "w": 265,
+  "h": 545
+ },
+ "jacked_walk4": {
+  "head_x": 146.2,
+  "w": 279,
+  "h": 545
+ },
+ "jacked_walk5": {
+  "head_x": 104.6,
+  "w": 192,
+  "h": 545
+ },
+ "skinny_shocked": {
+  "head_x": 206.6,
+  "w": 377,
+  "h": 706
+ },
+ "skinny_bed": {
+  "head_x": 168.8,
+  "w": 399,
+  "h": 502
+ },
+ "skinny_couch": {
+  "head_x": 150.4,
+  "w": 430,
+  "h": 466
+ },
+ "skinny_chips": {
+  "head_x": 150.4,
+  "w": 392,
+  "h": 524
+ },
+ "skinny_bar": {
+  "head_x": 108.2,
+  "w": 361,
+  "h": 576
+ },
+ "jacked_phone": {
+  "head_x": 165.6,
+  "w": 322,
+  "h": 701
+ },
+ "jacked_laptop": {
+  "head_x": 180.6,
+  "w": 430,
+  "h": 636
+ },
+ "jacked_curl": {
+  "head_x": 175.6,
+  "w": 395,
+  "h": 701
+ },
+ "jacked_bar": {
+  "head_x": 186.9,
+  "w": 445,
+  "h": 698
+ },
+ "skinny_alarm0": {
+  "head_x": 196.0,
+  "w": 393,
+  "h": 431
+ },
+ "skinny_alarm1": {
+  "head_x": 196.0,
+  "w": 393,
+  "h": 431
+ },
+ "skinny_alarm2": {
+  "head_x": 196.0,
+  "w": 393,
+  "h": 431
+ },
+ "skinny_alarm3": {
+  "head_x": 196.0,
+  "w": 393,
+  "h": 431
+ },
+ "jacked_type0": {
+  "head_x": 203.5,
+  "w": 408,
+  "h": 549
+ },
+ "jacked_type1": {
+  "head_x": 203.5,
+  "w": 408,
+  "h": 549
+ },
+ "jacked_type2": {
+  "head_x": 203.5,
+  "w": 408,
+  "h": 549
+ },
+ "jacked_type3": {
+  "head_x": 203.5,
+  "w": 408,
+  "h": 549
+ },
+ "ex_crossed": {
+  "head_x": 131.3,
+  "w": 282,
+  "h": 644
+ },
+ "ex_turn": {
+  "head_x": 171.6,
+  "w": 342,
+  "h": 639
+ },
+ "ex_text": {
+  "head_x": 146.1,
+  "w": 281,
+  "h": 645
+ },
+ "ex_shocked": {
+  "head_x": 137.1,
+  "w": 284,
+  "h": 641
+ },
+ "ex_cafe": {
+  "head_x": 165.3,
+  "w": 406,
+  "h": 613
+ },
+ "skinny_heart": {
+  "head_x": 140.5,
+  "w": 285,
+  "h": 718
+ },
+ "skinny_wipe": {
+  "head_x": 149.7,
+  "w": 337,
+  "h": 721
+ },
+ "skinny_dumbbell": {
+  "head_x": 129.4,
+  "w": 269,
+  "h": 712
+ },
+ "skinny_desk_night": {
+  "head_x": 324.8,
+  "w": 517,
+  "h": 709
+ },
+ "jacked_shades": {
+  "head_x": 208.7,
+  "w": 397,
+  "h": 912
+ },
+ "car_jacked": {
+  "head_x": 881.2,
+  "w": 1265,
+  "h": 656
+ },
+ "ex_walk0": {
+  "head_x": 137.9,
+  "w": 262,
+  "h": 481
+ },
+ "ex_walk1": {
+  "head_x": 121.2,
+  "w": 245,
+  "h": 481
+ },
+ "ex_walk2": {
+  "head_x": 122.2,
+  "w": 246,
+  "h": 481
+ },
+ "ex_walk3": {
+  "head_x": 122.1,
+  "w": 251,
+  "h": 481
+ },
+ "ex_walk4": {
+  "head_x": 140.4,
+  "w": 266,
+  "h": 481
+ },
+ "ex_walk5": {
+  "head_x": 122.5,
+  "w": 247,
+  "h": 480
+ },
+ "skinny_cry0": {
+  "head_x": 194.0,
+  "w": 389,
+  "h": 653
+ },
+ "skinny_cry1": {
+  "head_x": 194.0,
+  "w": 389,
+  "h": 653
+ },
+ "skinny_cry2": {
+  "head_x": 194.0,
+  "w": 389,
+  "h": 653
+ },
+ "skinny_cry3": {
+  "head_x": 194.0,
+  "w": 389,
+  "h": 653
+ },
+ "skinny_lockin0": {
+  "head_x": 200.5,
+  "w": 402,
+  "h": 655
+ },
+ "skinny_lockin1": {
+  "head_x": 200.5,
+  "w": 402,
+  "h": 655
+ },
+ "skinny_lockin2": {
+  "head_x": 200.5,
+  "w": 402,
+  "h": 655
+ },
+ "skinny_lockin3": {
+  "head_x": 200.5,
+  "w": 402,
+  "h": 655
+ },
+ "ex_dt0": {
+  "head_x": 208.5,
+  "w": 418,
+  "h": 654
+ },
+ "ex_dt1": {
+  "head_x": 208.5,
+  "w": 418,
+  "h": 654
+ },
+ "ex_dt2": {
+  "head_x": 208.5,
+  "w": 418,
+  "h": 654
+ },
+ "ex_dt3": {
+  "head_x": 208.5,
+  "w": 418,
+  "h": 654
+ },
+ "doctor_clip": {
+  "head_x": 168.4,
+  "w": 343,
+  "h": 700
+ },
+ "doctor_point": {
+  "head_x": 163.6,
+  "w": 389,
+  "h": 700
+ },
+ "skinny_exam": {
+  "head_x": 223.2,
+  "w": 493,
+  "h": 717
+ },
+ "skinny_horror": {
+  "head_x": 154.6,
+  "w": 303,
+  "h": 706
+ },
+ "tread0": {
+  "head_x": 213.0,
+  "w": 426,
+  "h": 428
+ },
+ "tread1": {
+  "head_x": 217.0,
+  "w": 434,
+  "h": 428
+ },
+ "tread2": {
+  "head_x": 217.0,
+  "w": 434,
+  "h": 428
+ },
+ "tread3": {
+  "head_x": 213.0,
+  "w": 426,
+  "h": 428
+ },
+ "tread_fly": {
+  "head_x": 117.2,
+  "w": 237,
+  "h": 228
+ },
+ "squat0": {
+  "head_x": 213.0,
+  "w": 426,
+  "h": 597
+ },
+ "squat1": {
+  "head_x": 217.0,
+  "w": 434,
+  "h": 597
+ },
+ "squat2": {
+  "head_x": 217.0,
+  "w": 434,
+  "h": 597
+ },
+ "squat3": {
+  "head_x": 213.0,
+  "w": 426,
+  "h": 597
+ },
+ "fl_back": {
+  "head_x": 144.1,
+  "w": 253,
+  "h": 587
+ },
+ "fl_offer": {
+  "head_x": 95.2,
+  "w": 291,
+  "h": 600
+ },
+ "fl_hearts": {
+  "head_x": 124.9,
+  "w": 225,
+  "h": 554
+ },
+ "fl_hug": {
+  "head_x": 210.4,
+  "w": 405,
+  "h": 591
+ },
+ "fl_ko": {
+  "head_x": 387.8,
+  "w": 512,
+  "h": 326
+ },
+ "lg0": {
+  "head_x": 123.1,
+  "w": 294,
+  "h": 617
+ },
+ "lg1": {
+  "head_x": 265.3,
+  "w": 475,
+  "h": 500
+ },
+ "lg2": {
+  "head_x": 204.7,
+  "w": 445,
+  "h": 644
+ },
+ "lg3": {
+  "head_x": 252.5,
+  "w": 477,
+  "h": 645
+ },
+ "bn_phone": {
+  "head_x": 259.14,
+  "w": 617,
+  "h": 847
+ },
+ "bn_smirk": {
+  "head_x": 278.46,
+  "w": 663,
+  "h": 847
+ },
+ "sk_run": {
+  "head_x": 140.8,
+  "w": 259,
+  "h": 659
+ },
+ "sk_jump": {
+  "head_x": 159.0,
+  "w": 283,
+  "h": 495
+ },
+ "sk_point": {
+  "head_x": 154.5,
+  "w": 255,
+  "h": 669
+ },
+ "sk_facepalm": {
+  "head_x": 131.4,
+  "w": 214,
+  "h": 619
+ },
+ "sk_back": {
+  "head_x": 100.7,
+  "w": 197,
+  "h": 641
+ },
+ "sk_hips": {
+  "head_x": 127.4,
+  "w": 283,
+  "h": 678
+ },
+ "jk_backflex": {
+  "head_x": 148.8,
+  "w": 295,
+  "h": 592
+ },
+ "jk_laughpoint": {
+  "head_x": 118.1,
+  "w": 230,
+  "h": 611
+ },
+ "jk_knees": {
+  "head_x": 166.43694674212742,
+  "w": 276,
+  "h": 384
+ },
+ "jk_run": {
+  "head_x": 146.0,
+  "w": 291,
+  "h": 602
+ },
+ "jk_lowcross": {
+  "head_x": 136.1,
+  "w": 283,
+  "h": 629
+ },
+ "jk_headgrab": {
+  "head_x": 144.3,
+  "w": 294,
+  "h": 609
+ },
+ "skf_scream": {
+  "head_x": 173.5,
+  "w": 347,
+  "h": 445
+ },
+ "skf_love": {
+  "head_x": 173.0,
+  "w": 346,
+  "h": 445
+ },
+ "skf_cry": {
+  "head_x": 174.5,
+  "w": 349,
+  "h": 445
+ },
+ "skf_smug": {
+  "head_x": 173.5,
+  "w": 347,
+  "h": 447
+ },
+ "skf_lockin": {
+  "head_x": 174.0,
+  "w": 348,
+  "h": 447
+ },
+ "skf_dead": {
+  "head_x": 174.0,
+  "w": 348,
+  "h": 447
+ },
+ "jkf_scream": {
+  "head_x": 275.0,
+  "w": 550,
+  "h": 437
+ },
+ "jkf_jealous": {
+  "head_x": 271.0,
+  "w": 542,
+  "h": 438
+ },
+ "jkf_laugh": {
+  "head_x": 275.5,
+  "w": 551,
+  "h": 436
+ },
+ "jkf_cry": {
+  "head_x": 272.5,
+  "w": 545,
+  "h": 439
+ },
+ "jkf_shades": {
+  "head_x": 269.5,
+  "w": 539,
+  "h": 439
+ },
+ "jkf_love": {
+  "head_x": 275.5,
+  "w": 551,
+  "h": 439
+ },
+ "gf_eyeroll": {
+  "head_x": 197.0,
+  "w": 394,
+  "h": 441
+ },
+ "gf_disgust": {
+  "head_x": 197.5,
+  "w": 395,
+  "h": 442
+ },
+ "gf_love": {
+  "head_x": 199.0,
+  "w": 398,
+  "h": 442
+ },
+ "gf_laughpoint": {
+  "head_x": 235.5,
+  "w": 471,
+  "h": 447
+ },
+ "gf_shocked": {
+  "head_x": 191.0,
+  "w": 382,
+  "h": 447
+ },
+ "gf_blush": {
+  "head_x": 203.5,
+  "w": 407,
+  "h": 448
+ }
+}
