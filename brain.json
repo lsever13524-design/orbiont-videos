@@ -1,0 +1,112 @@
+{
+ "arms": {
+  "main|vs_rating": {
+   "a": 1,
+   "b": 1
+  },
+  "main|two_types": {
+   "a": 1,
+   "b": 1
+  },
+  "main|pov_story": {
+   "a": 1,
+   "b": 1
+  },
+  "main|expectation_reality": {
+   "a": 1,
+   "b": 1
+  },
+  "main|rank_up": {
+   "a": 1,
+   "b": 1
+  },
+  "gym|vs_rating": {
+   "a": 1,
+   "b": 1
+  },
+  "gym|two_types": {
+   "a": 1,
+   "b": 1
+  },
+  "gym|pov_story": {
+   "a": 1,
+   "b": 1
+  },
+  "gym|expectation_reality": {
+   "a": 1,
+   "b": 1
+  },
+  "gym|rank_up": {
+   "a": 1,
+   "b": 1
+  },
+  "winterarc|vs_rating": {
+   "a": 1,
+   "b": 1
+  },
+  "winterarc|two_types": {
+   "a": 1,
+   "b": 1
+  },
+  "winterarc|pov_story": {
+   "a": 1,
+   "b": 1
+  },
+  "winterarc|expectation_reality": {
+   "a": 1,
+   "b": 1
+  },
+  "winterarc|rank_up": {
+   "a": 1,
+   "b": 1
+  }
+ },
+ "posts": [
+  {
+   "id": "main_two_types_35958",
+   "niche": "main",
+   "format": "two_types",
+   "yt": "BeW7yTB8sPw",
+   "ig": "18108634676634076",
+   "t": 1796245545.642553
+  },
+  {
+   "id": "main_vs_rating_40961",
+   "niche": "main",
+   "format": "vs_rating",
+   "yt": "P8QEXv94AYw",
+   "ig": "18072054881795245",
+   "t": 1796245545.642555
+  },
+  {
+   "id": "gym_vs_rating_35790",
+   "niche": "gym",
+   "format": "vs_rating",
+   "yt": "UowmWpGpLoA",
+   "ig": "18391883698227706",
+   "t": 1796245545.6425557
+  },
+  {
+   "id": "gym_expectation_reality_12428",
+   "niche": "gym",
+   "format": "expectation_reality",
+   "yt": "CG4Evi0UvBM",
+   "ig": "18196279096405275",
+   "t": 1796245545.642556
+  },
+  {
+   "id": "winterarc_pov_story_25148",
+   "niche": "winterarc",
+   "format": "pov_story",
+   "ig": "18138556534736388",
+   "t": 1796245545.6425562
+  },
+  {
+   "id": "winterarc_two_types_18959",
+   "niche": "winterarc",
+   "format": "two_types",
+   "ig": "18123290953957445",
+   "t": 1796245545.6425564
+  }
+ ]
+}
