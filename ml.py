@@ -11,7 +11,7 @@ Speed  : scores a post at ~24h (not 48h-14d), learns from YouTube AND Instagram,
 import json, math, random, sys, time, statistics as st
 sys.path.insert(0, "hooklab"); import hooklab as H
 PER = {"main": 4, "gym": 4, "winterarc": 2}
-FORMATS = ["vs_rating", "two_types", "pov_story", "expectation_reality", "rank_up"]
+FORMATS = ["vs_rating", "two_types", "pov_story", "expectation_reality", "rank_up", "when_rig"]
 LAM, AGE = 2.0, 24.0                     # shrinkage strength, scoring age in hours
 now = time.time()
 def ts(s): return H.parse_iso(s).timestamp() if s else None
