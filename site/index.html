@@ -99,7 +99,7 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
   <p class="lead">Watch each video, fix the caption, then approve or reject it. The machine reads your choices here and posts only what you approved.</p>
   <div class="stats" id="stats"><span class="stat"><b>…</b>loading</span></div>
 </header>
-<div id="login" hidden style="max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:10px"><h2>Log in</h2><p class="small">Enter your email, then tap the link we send you.</p><input id="em" type="email" autocomplete="email" placeholder="you@email.com" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><button class="btn ok" id="go">Send login link</button><p class="small" id="lmsg"></p></div>
+<div id="login" hidden style="max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:10px"><h2>Log in</h2><input id="em" type="email" autocomplete="username" placeholder="Email" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><button class="btn ok" id="go">Log in</button><p class="small" id="lmsg"></p></div>
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="review">Review</button>
   <button role="tab" aria-selected="false" data-tab="hooks">Hooks</button>
@@ -250,7 +250,7 @@ renderAcc();
 (async()=>{const timer=setTimeout(()=>{if(!VIDS.length){$('grid').innerHTML='<p class="small">Could not load the video list. Reload the page to try again.</p>';$('dbnote').hidden=false}},10000);
  const {data:{session}}=await SB.auth.getSession();
  if(!session){clearTimeout(timer);$('login').hidden=false;document.querySelector('nav').hidden=true;document.querySelectorAll('section').forEach(x=>x.hidden=true);
-  $('go').onclick=async()=>{const {error}=await SB.auth.signInWithOtp({email:$('em').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});$('lmsg').textContent=error?error.message:'Check your email for the link.'};return}
+  $('go').onclick=async()=>{$('lmsg').textContent='Logging in…';const {error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent=error.message;return}location.reload()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};return}
  db=makeDb();
  db.collection('videos').onSnapshot(snap=>{clearTimeout(timer);VIDS=snap.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{clearTimeout(timer);$('dbnote').hidden=false});
  db.doc('status/stats').onSnapshot(d=>{ST=d.exists?d.data():null;renderNums()},()=>{});
