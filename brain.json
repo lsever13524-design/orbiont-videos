@@ -68,7 +68,11 @@
    "format": "two_types",
    "yt": "BeW7yTB8sPw",
    "ig": "18108634676634076",
-   "t": 1796245545.642553
+   "t": 1796245545.642553,
+   "last": {
+    "yt": 823,
+    "ig": 119
+   }
   },
   {
    "id": "main_vs_rating_40961",
@@ -76,7 +80,11 @@
    "format": "vs_rating",
    "yt": "P8QEXv94AYw",
    "ig": "18072054881795245",
-   "t": 1796245545.642555
+   "t": 1796245545.642555,
+   "last": {
+    "yt": 186,
+    "ig": 120
+   }
   },
   {
    "id": "gym_vs_rating_35790",
@@ -84,7 +92,11 @@
    "format": "vs_rating",
    "yt": "UowmWpGpLoA",
    "ig": "18391883698227706",
-   "t": 1796245545.6425557
+   "t": 1796245545.6425557,
+   "last": {
+    "yt": 0,
+    "ig": 96
+   }
   },
   {
    "id": "gym_expectation_reality_12428",
@@ -92,41 +104,115 @@
    "format": "expectation_reality",
    "yt": "CG4Evi0UvBM",
    "ig": "18196279096405275",
-   "t": 1796245545.642556
+   "t": 1796245545.642556,
+   "last": {
+    "yt": 3,
+    "ig": 0
+   }
   },
   {
    "id": "winterarc_pov_story_25148",
    "niche": "winterarc",
    "format": "pov_story",
    "ig": "18138556534736388",
-   "t": 1796245545.6425562
+   "t": 1796245545.6425562,
+   "last": {
+    "yt": 0,
+    "ig": 14
+   }
   },
   {
    "id": "winterarc_two_types_18959",
    "niche": "winterarc",
    "format": "two_types",
    "ig": "18123290953957445",
-   "t": 1796245545.6425564
+   "t": 1796245545.6425564,
+   "last": {
+    "yt": 0,
+    "ig": 122
+   }
+  },
+  {
+   "id": "random_128",
+   "niche": "main",
+   "format": "vs_rating",
+   "title": "Looks vs Sleeping In vs A Plan",
+   "yt": "5F3CU0cTOyw",
+   "ig": "17914413705657066",
+   "t": 1796297204.468488,
+   "last": {
+    "yt": 0,
+    "ig": 0
+   }
+  },
+  {
+   "id": "random_106",
+   "niche": "main",
+   "format": "vs_rating",
+   "title": "Confidence vs Money vs A Plan",
+   "yt": "hg4Eq9fuR3c",
+   "t": 1796297204.4684896,
+   "last": {
+    "yt": 0,
+    "ig": 0
+   }
+  },
+  {
+   "id": "20261202_gym_rank_up_72067",
+   "niche": "gym",
+   "format": "rank_up",
+   "title": "What rank are you? \ud83c\udfc6",
+   "yt": "Pc8qGiONH_k",
+   "ig": "18095484329216082",
+   "t": 1796297204.4684908,
+   "last": {
+    "yt": 0,
+    "ig": 0
+   }
+  },
+  {
+   "id": "20261202_gym_two_types_73603",
+   "niche": "gym",
+   "format": "two_types",
+   "title": "Which one are you? \ud83d\udc40",
+   "yt": "qmhoDY95IFA",
+   "t": 1796297204.468491,
+   "last": {
+    "yt": 0,
+    "ig": 0
+   }
+  },
+  {
+   "id": "20261202_winterarc_expectation_reality_83223",
+   "niche": "winterarc",
+   "format": "expectation_reality",
+   "title": "Expectation vs reality \ud83d\udc80 \u2744\ufe0f",
+   "ig": "17954864289054562",
+   "t": 1796297204.4684913,
+   "last": {
+    "yt": 0,
+    "ig": 0
+   }
   }
  ],
  "acc": {
   "ig_main": {
    "platform": "ig",
    "niche": "main",
-   "views": 7141,
+   "views": 7150,
    "likes": 150,
    "comments": 1,
    "followers": 2,
-   "posts": 65
+   "posts": 66
   },
   "ig_gym": {
    "platform": "ig",
    "niche": "gym",
-   "views": 1142,
+   "views": 1150,
    "likes": 30,
    "comments": 0,
    "followers": 1,
-   "posts": 12
+   "posts": 13
   },
   "ig_winterarc": {
    "platform": "ig",
@@ -135,13 +221,27 @@
    "likes": 33,
    "comments": 6,
    "followers": 1,
-   "posts": 17
+   "posts": 18
+  },
+  "yt_main": {
+   "platform": "yt",
+   "niche": "main",
+   "views": 973,
+   "followers": 1,
+   "posts": 6
+  },
+  "yt_gym": {
+   "platform": "yt",
+   "niche": "gym",
+   "views": 0,
+   "followers": 0,
+   "posts": 4
   }
  },
  "history": [
   {
    "d": "03.12",
-   "total": 9732
+   "total": 10722
   }
  ]
 }
