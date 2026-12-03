@@ -356,8 +356,15 @@ class Reel(Video):
                 k = min(1, (W / 2 - 40) / e.x_advance); c.translate(cx, 300); c.scale(k, k); c.move_to(-e.x_advance / 2, 0)
                 c.text_path(lab); c.set_source_rgb(1, 1, 1); c.set_line_width(10); c.stroke_preserve(); c.set_source_rgb(*INK); c.fill(); c.restore()
                 if sub:
-                    c.save(); c.select_font_face(FONT_HAND, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(64); e = c.text_extents(sub)
-                    k = min(1, (W / 2 - 40) / e.x_advance); c.translate(cx, 1780); c.scale(k, k); c.move_to(-e.x_advance / 2, 0); c.set_source_rgb(*INK); c.show_text(sub); c.restore()
+                    # big caption, wrapped onto 2 lines when long (was one shrinking line)
+                    c.save(); c.select_font_face(FONT_HAND, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(74)
+                    ws = sub.split(); lines = [sub]
+                    if c.text_extents(sub).x_advance > W / 2 - 40 and len(ws) > 1:
+                        h_ = max(range(1, len(ws)), key=lambda i: -abs(len(" ".join(ws[:i])) - len(" ".join(ws[i:])))); lines = [" ".join(ws[:h_]), " ".join(ws[h_:])]
+                    for j, ln in enumerate(lines):
+                        e = c.text_extents(ln); k = min(1, (W / 2 - 40) / e.x_advance); c.save(); c.translate(cx, 1760 + j * 82 - (len(lines) - 1) * 40); c.scale(k, k)
+                        c.move_to(-e.x_advance / 2, 0); c.text_path(ln); c.set_source_rgb(1, 1, 1); c.set_line_width(12); c.stroke_preserve(); c.set_source_rgb(*INK); c.fill(); c.restore()
+                    c.restore()
             c.set_source_rgb(*INK); c.set_line_width(10); c.move_to(W / 2, 0); c.line_to(W / 2, H); c.stroke()
         self.add(dur, s, [("whoosh", 0.0, {"d": 0.25}), ("pop", 0.1)], self.ns())
 
@@ -399,11 +406,14 @@ class Reel(Video):
 # ================================================================ FORMATS
 HABITS_BAD = [("NO PLAN", None)]
 DAY_POSES = ["skinny_dumbbell", "tread*", "sk_run", "skinny_desk_night", "skinny_struggle", "skinny_lockin*"]
-NICHE_ENDS = {"gym": [["SKIP LEG DAY?", "NOT WITH A PLAN."], ["NO TALENT.", "JUST A PLAN."], ["HE JUST", "HAD A PLAN"], ["SAME GYM.", "DIFFERENT PLAN."]],
-              "winterarc": [["WINTER ARC.", "NO DAYS OFF."], ["LOCK IN.", "SEE YOU IN SPRING."], ["YOUR WINTER ARC", "STARTS NOW."], ["90 DAYS.", "ONE PLAN."]]}
+NICHE_ENDS = {"gym": [["SKIP LEG DAY?", "NOT WITH A PLAN."], ["NO TALENT.", "JUST A PLAN."], ["HE JUST", "HAD A PLAN"], ["SAME GYM.", "DIFFERENT PLAN."],
+                      ["LEG DAY", "SENDS ITS REGARDS."], ["TAG YOUR", "GYM BRO"], ["THE MIRROR", "IS WAITING."]],
+              "winterarc": [["WINTER ARC.", "NO DAYS OFF."], ["LOCK IN.", "SEE YOU IN SPRING."], ["YOUR WINTER ARC", "STARTS NOW."], ["90 DAYS.", "ONE PLAN."],
+                      ["SEE YOU", "IN SPRING."], ["SUMMER BODIES ARE", "BUILT IN DECEMBER."], ["TAG WHO NEEDS", "A WINTER ARC"]]}
 def ends(rng): return rng.choice(NICHE_ENDS.get(NICHE, ENDS))
 ENDS = [["HE JUST", "HAD A PLAN"], ["SAME GUY.", "DIFFERENT PLAN."], ["START TODAY.", "NOT MONDAY."], ["NO TALENT.", "JUST A PLAN."],
-        ["PLAN IT.", "DO IT."], ["YOUR TURN."]]
+        ["PLAN IT.", "DO IT."], ["YOUR TURN."], ["THE COUCH", "WILL MISS YOU."], ["MONDAY IS", "NOT A PLAN."], ["EXCUSES: 0", "PLAN: 1"],
+        ["TAG THE FRIEND", "WHO SNOOZES 9X"]]
 
 def glowup(r, girl=True):
     """shared payoff: day card, he walks in jacked, double take, burst, hug or face, breakdown"""
@@ -426,13 +436,17 @@ def fmt_two_types(seed):
                        "winterarc": ["IN THEIR WINTER ARC", "ON WINTER ARC DAY 1", "IN DECEMBER", "AT 5 AM IN WINTER"]}.get(NICHE,
                       ["ON MONDAY", "AT 6 AM", "IN JANUARY", "BEFORE EXAMS", "AFTER A BREAKUP", "ON A SUNDAY"]))
     r.txt_title(["2 TYPES", "OF PEOPLE", when])
-    pairs = [("skinny_alarm*", "skinny_lockin*", "5 more min", "already up"), ("skinny_couch", "skinny_dumbbell", "scrolling", "training"),
-             ("skinny_chips", "sk_run", "snacking", "running"), ("skinny_cry*", "skinny_desk_night", "panicking", "planning"),
-             ("sk_facepalm", "sk_hips", "no plan", "has a plan"), ("skinny_bed", "skinny_proud", "asleep", "done by 9")]
+    # funnier, relatable lines; each pair picks one of several captions so repeats feel fresh
+    pairs = [("skinny_alarm*", "skinny_lockin*", ["\"5 more min\" (x7)", "snoozed 9 alarms", "alarm? never met her"], ["up before the alarm", "already lifted", "6am. dressed. scary."]),
+             ("skinny_couch", "skinny_dumbbell", ["watching gym reels", "\"researching\"", "couch: 1, him: 0"], ["actually training", "no reels. reps.", "phone in locker"]),
+             ("skinny_chips", "sk_run", ["\"diet starts monday\"", "it's been 3 mondays", "one more chip (lie)"], ["meal prepped", "ran past the bakery", "chose violence (cardio)"]),
+             ("skinny_cry*", "skinny_desk_night", ["panic at 2am", "crying in 4K", "\"how is it friday\""], ["done by 9", "made a plan. slept.", "boring. winning."]),
+             ("sk_facepalm", "sk_hips", ["\"i'll start tomorrow\"", "says \"new me\" weekly", "vibes only"], ["started yesterday", "has a plan", "receipts only"]),
+             ("skinny_bed", "skinny_proud", ["horizontal since 2pm", "\"just resting my eyes\"", "bed rotting"], ["done by 9", "touched grass", "main character energy"])]
     chosen = rng.sample(pairs, 3); gags = [lambda: r.com_alarm(), lambda: r.com_scroll(), lambda: r.com_snack(), lambda: r.com_cry(), lambda: r.com_treadmill_fall()]
     rng.shuffle(gags)
     for i, (a, b, sa, sb) in enumerate(chosen):
-        r.txt_split(a, b, "NO PLAN", "HAS A PLAN", lsub=sa, rsub=sb)
+        r.txt_split(a, b, "NO PLAN", "HAS A PLAN", lsub=rng.choice(sa) if isinstance(sa, list) else sa, rsub=rng.choice(sb) if isinstance(sb, list) else sb)
         if i < 2: gags[i]()
     r.react_face("skf_lockin"); r.txt_montage("skinny_lockin*", "DAY 1", 1.0, first=True); r.txt_montage(rng.choice(DAY_POSES[:-1]), f"DAY {rng.randint(40, 200)}")
     r.enter_walk("jacked", "jacked_stand", dur=1.2)
