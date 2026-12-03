@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111"><meta name="apple-mobile-web-app-capable" content="yes"><title>Orbiont Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Comic+Relief:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a small studio's control room: calm, quick to scan, playful lettering from the doodle world.
+   IDEA: a review wall of phone-shaped clips, like printed storyboards pinned on dusty pink.
+   PICTURE: the clips themselves, 9:16 players in a grid, each with approve / reject and its caption.
+   COLOUR and TYPE: dusty pink, ink black, green approve, rose reject. Archivo Black titles, Comic Relief labels, Inter body.
+   LAYOUT: top bar with counts and tabs; Review grid; Accounts cards; Machine map. */
+:root{color-scheme:light dark;--bg:light-dark(#e6cac6,#22181a);--card:light-dark(#fff8f6,#2e2224);--ink:light-dark(#1a1717,#f5ece9);--mut:light-dark(#5c4b48,#c8b5b1);
+--ok:light-dark(#2f8a45,#6fd08a);--okbg:light-dark(#dff2e2,#1f3a27);--need:light-dark(#c2334a,#ff8fa3);--needbg:light-dark(#fbe0e4,#45222a);--no:light-dark(#8a7c79,#9d8f8c);--line:light-dark(#1a1717,#e9dcd8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 8px}
+h1{font:clamp(30px,4.5vw,46px)/1.05 "Archivo Black",sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:26px/1.1 "Archivo Black",sans-serif;margin:0 0 14px}
+.lead{color:var(--mut);margin:0;max-width:66ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.stat{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-family:"Comic Relief",cursive;font-weight:700}
+.stat b{font-family:"Archivo Black",sans-serif;font-size:22px;margin-right:6px}
+nav{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+nav button,.chip{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.chip{min-height:38px;padding:0 14px;font-size:14px}.chip.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding-bottom:40px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card.approved{box-shadow:0 0 0 4px var(--ok)}.card.rejected{opacity:.6}
+.card video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}
+.card h3{font:18px/1.2 "Archivo Black",sans-serif;margin:0}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.tag{padding:2px 9px;border-radius:99px;border:2px solid var(--line);font-weight:600}
+.tag.s-approved{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.tag.s-rejected{background:var(--needbg);color:var(--need);border-color:var(--need)}.tag.s-posted{background:var(--ink);color:var(--bg)}
+textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);border-radius:12px;padding:8px;background:transparent;color:var(--ink);resize:vertical;min-height:84px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:44px;border-radius:14px;border:3px solid var(--line);font:700 15px "Comic Relief",cursive;cursor:pointer;background:var(--card);color:var(--ink)}
+.btn.ok{background:var(--okbg);color:var(--ok)}.btn.no{background:var(--needbg);color:var(--need)}
+.btn:focus-visible,nav button:focus-visible,.chip:focus-visible,textarea:focus-visible{outline:3px solid var(--need);outline-offset:2px}
+.small{font-size:13px;color:var(--mut)}
+.copy{font-size:13px;min-height:36px;border-radius:10px}
+.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding-bottom:30px}
+.acc>div{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px}
+.acc h3{font:22px/1.1 "Archivo Black",sans-serif;margin:0 0 8px}
+.pill{display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.need{background:var(--needbg);color:var(--need)}.pill.no{border:2px dashed var(--no);color:var(--no)}
+.fig{background:var(--card);border:4px solid var(--line);border-radius:28px;padding:10px;margin-bottom:40px}
+.fig svg{display:block;width:100%;height:auto;color:var(--ink)}
+.note{background:var(--card);border:3px dashed var(--line);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+[hidden]{display:none!important}
+@media(max-width:600px){.fig{overflow-x:auto}.fig svg{min-width:780px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 18px}
+.big div{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px}.big b{display:block;font:30px "Archivo Black",sans-serif}
+.bars div{display:flex;gap:8px;align-items:center;margin:6px 0}.bars i{display:block;height:14px;border-radius:7px;background:var(--ink);min-width:2px}
+@media(max-width:600px){body{padding-left:12px;padding-right:12px}nav{overflow-x:auto;flex-wrap:nowrap}nav button{flex:none}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<header>
+  <h1>Orbiont Studio</h1>
+  <p class="lead">Watch each video, fix the caption, then approve or reject it. The machine reads your choices here and posts only what you approved.</p>
+  <div class="stats" id="stats"><span class="stat"><b>…</b>loading</span></div>
+</header>
+<div id="login" hidden style="max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:10px"><h2>Log in</h2><p class="small">Enter your email, then tap the link we send you.</p><input id="em" type="email" autocomplete="email" placeholder="you@email.com" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><button class="btn ok" id="go">Send login link</button><p class="small" id="lmsg"></p></div>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="review">Review</button>
+  <button role="tab" aria-selected="false" data-tab="numbers">Stats</button>
+  <button role="tab" aria-selected="false" data-tab="replies">Replies</button>
+  <button role="tab" aria-selected="false" data-tab="accounts">Accounts</button>
+  <button role="tab" aria-selected="false" data-tab="machine">Machine</button>
+</nav>
+
+<section id="tab-review">
+  <div class="chips" id="filters"></div>
+  <p class="note" id="dbnote" hidden>Approvals can't be saved in this view (you may be signed out). You can still watch the videos.</p>
+  <div class="grid" id="grid"><p class="small">Loading videos…</p></div>
+</section>
+
+<section id="tab-numbers" hidden><div id="nums"><p class="small">No stats yet. They update after each run.</p></div></section>
+<section id="tab-replies" hidden><p class="lead">Comments on your videos with a reply Claude drafted. Edit it, then approve. Approved replies post on the next run.</p><div class="grid" id="reps"></div></section>
+
+<section id="tab-accounts" hidden>
+  <div class="acc" id="acc"></div>
+  <div class="note"><b>Posting by hand (Facebook, Instagram, TikTok):</b> full-quality files are on your PC in <code>Claude outputs\character_kit\videos</code>. Use “Copy caption” on a card, then upload in the app. On TikTok, add a trending sound.</div>
+</section>
+
+<section id="tab-machine" hidden>
+<figure class="fig" style="margin:0 0 40px">
+<svg viewBox="0 0 1200 640" role="img" aria-label="Loop: library feeds the generator, you approve in Studio, posting goes to YouTube automatically and to Facebook, Instagram and TikTok by hand, stats flow into the brain, which picks the next videos">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Comic Relief, cursive" font-weight="700" fill="currentColor">
+ <rect x="40" y="60" width="250" height="150" rx="26" fill="var(--okbg)" stroke="currentColor" stroke-width="4"/><text x="165" y="100" text-anchor="middle" font-size="24">Library</text><text x="165" y="132" text-anchor="middle" font-size="16" font-weight="400">~120 poses · 33 moves</text><text x="165" y="156" text-anchor="middle" font-size="16" font-weight="400">5 formats · topic pools</text><text x="165" y="186" text-anchor="middle" font-size="14" fill="var(--ok)">BUILT</text>
+ <rect x="370" y="60" width="270" height="150" rx="26" fill="var(--okbg)" stroke="currentColor" stroke-width="4"/><text x="505" y="100" text-anchor="middle" font-size="24">Generator</text><text x="505" y="132" text-anchor="middle" font-size="16" font-weight="400">moves.py · gen.py</text><text x="505" y="156" text-anchor="middle" font-size="16" font-weight="400">seed → 25–35 s MP4 + sound</text><text x="505" y="186" text-anchor="middle" font-size="14" fill="var(--ok)">BUILT</text>
+ <rect x="720" y="60" width="250" height="150" rx="26" fill="var(--okbg)" stroke="currentColor" stroke-width="4"/><text x="845" y="100" text-anchor="middle" font-size="24">Studio</text><text x="845" y="132" text-anchor="middle" font-size="16" font-weight="400">you watch + approve</text><text x="845" y="156" text-anchor="middle" font-size="16" font-weight="400">captions saved here</text><text x="845" y="186" text-anchor="middle" font-size="14" fill="var(--ok)">THIS PAGE</text>
+ <g font-size="20">
+ <rect x="1010" y="40" width="160" height="70" rx="20" fill="var(--okbg)" stroke="currentColor" stroke-width="4"/><text x="1090" y="72" text-anchor="middle">YouTube</text><text x="1090" y="96" text-anchor="middle" font-size="13" fill="var(--ok)">AUTO</text>
+ <rect x="1010" y="130" width="160" height="70" rx="20" fill="var(--needbg)" stroke="currentColor" stroke-width="4"/><text x="1090" y="162" text-anchor="middle">TikTok</text><text x="1090" y="186" text-anchor="middle" font-size="13" fill="var(--need)">BY HAND</text>
+ <rect x="1010" y="220" width="160" height="70" rx="20" fill="var(--needbg)" stroke="currentColor" stroke-width="4"/><text x="1090" y="252" text-anchor="middle">Instagram</text><text x="1090" y="276" text-anchor="middle" font-size="13" fill="var(--need)">BY HAND</text>
+ <rect x="1010" y="310" width="160" height="70" rx="20" fill="var(--needbg)" stroke="currentColor" stroke-width="4"/><text x="1090" y="342" text-anchor="middle">Facebook</text><text x="1090" y="366" text-anchor="middle" font-size="13" fill="var(--need)">BY HAND</text>
+ </g>
+ <rect x="720" y="430" width="250" height="150" rx="26" fill="none" stroke="var(--no)" stroke-width="4" stroke-dasharray="12 9"/><text x="845" y="470" text-anchor="middle" font-size="24">Stats pull</text><text x="845" y="502" text-anchor="middle" font-size="16" font-weight="400">views · watch % · likes</text><text x="845" y="526" text-anchor="middle" font-size="16" font-weight="400">daily, per post</text><text x="845" y="556" text-anchor="middle" font-size="14" fill="var(--no)">NOT BUILT</text>
+ <rect x="370" y="430" width="270" height="150" rx="26" fill="none" stroke="var(--no)" stroke-width="4" stroke-dasharray="12 9"/><text x="505" y="470" text-anchor="middle" font-size="24">Brain</text><text x="505" y="502" text-anchor="middle" font-size="16" font-weight="400">learns what wins</text><text x="505" y="526" text-anchor="middle" font-size="16" font-weight="400">80% winners · 20% tests</text><text x="505" y="556" text-anchor="middle" font-size="14" fill="var(--no)">NOT BUILT</text>
+ <rect x="40" y="430" width="250" height="150" rx="26" fill="var(--needbg)" stroke="currentColor" stroke-width="4"/><text x="165" y="470" text-anchor="middle" font-size="24">You</text><text x="165" y="502" text-anchor="middle" font-size="16" font-weight="400">pose sheets · approvals</text><text x="165" y="526" text-anchor="middle" font-size="16" font-weight="400">TikTok audio</text><text x="165" y="556" text-anchor="middle" font-size="14" fill="var(--need)">ONGOING</text>
+</g>
+<g stroke="currentColor" stroke-width="4" fill="none">
+ <line x1="292" y1="135" x2="364" y2="135" marker-end="url(#ah)"/><line x1="642" y1="135" x2="714" y2="135" marker-end="url(#ah)"/>
+ <path d="M972 110 C990 100 992 80 1004 76" marker-end="url(#ah)"/><path d="M972 135 C990 140 992 160 1004 164" marker-end="url(#ah)"/>
+ <path d="M972 160 C995 190 990 240 1004 252" marker-end="url(#ah)"/><path d="M972 185 C1000 250 990 320 1004 342" marker-end="url(#ah)"/>
+ <path d="M1090 384 C1090 450 1040 505 976 505" marker-end="url(#ah)"/><line x1="716" y1="505" x2="646" y2="505" marker-end="url(#ah)"/>
+ <path d="M505 426 L505 214" marker-end="url(#ah)"/><path d="M165 426 L165 214" marker-end="url(#ah)" stroke-dasharray="6 6"/>
+</g>
+<g font-family="Inter, sans-serif" font-size="14" fill="currentColor">
+ <text x="328" y="118" text-anchor="middle">poses</text><text x="678" y="118" text-anchor="middle">MP4s</text><text x="1098" y="440">numbers</text><text x="681" y="488" text-anchor="middle">stats</text>
+ <text x="515" y="318">next formats</text><text x="515" y="336">+ seeds</text><text x="175" y="318">new sheets from</text><text x="175" y="336">ChatGPT chat</text>
+</g>
+</svg>
+<figcaption class="small" style="padding:8px 10px">Poses and moves feed the generator; you approve in Studio; YouTube posts automatically, the others by hand for now; stats will feed the brain, which picks the next videos. Green is working, rose needs you, dashed grey is still to build.</figcaption>
+</figure>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Supabase shim with the same API the page used in the artifact: collection().onSnapshot, doc().onSnapshot/update
+window.SB=supabase.createClient("https://guhydijrpxkyclkpbkfr.supabase.co","sb_publishable_1hg36aQ-P0Z-s57u1vbYdw_y_gZSO7o");
+const TBL={videos:"studio_videos",replies:"studio_replies"},subs=[];
+const mk=r=>({id:r.id,data:()=>({...r.data,status:r.status,...(r.draft!=null?{draft:r.draft}:{})})});
+async function pull(){for(const s of subs){try{await s()}catch(e){}}}
+window.makeDb=()=>({
+ collection:c=>({onSnapshot:(ok,bad)=>{subs.push(async()=>{const {data,error}=await SB.from(TBL[c]).select("*");if(error)return bad&&bad(error);ok({docs:data.map(mk)})});pull()}}),
+ doc:p=>{const [c,id]=p.split("/");return{
+  onSnapshot:(ok)=>{subs.push(async()=>{const {data}=await SB.from("studio_kv").select("value").eq("key",id).maybeSingle();ok({exists:!!data,data:()=>data&&data.value})});pull()},
+  update:async f=>{const row={updated_at:new Date().toISOString()};if(f.status)row.status=f.status;if(f.decidedAt)row.decided_at=f.decidedAt;if("draft"in f)row.draft=f.draft;
+   if("caption"in f){const {data}=await SB.from(TBL[c]).select("data").eq("id",id).single();row.data={...data.data,caption:f.caption}}
+   const {error}=await SB.from(TBL[c]).update(row).eq("id",id);if(error)throw error;pull()}}}});
+setInterval(()=>{if(!document.hidden)pull()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+</script>
+<script>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=id=>document.getElementById(id);
+let VIDS=[],ACC=null,db=null,filter='all',unsub=[];
+const ACC_DEFAULT={youtube:{state:'ok',text:'Connected: Orbiont channel (@Orbiontapp). Approved videos get uploaded here.'},
+ tiktok:{state:'need',text:'Post by hand with a trending sound. Auto-posting needs your own TikTok developer app.'},
+ instagram:{state:'need',text:'By hand for now. Facebook asked for a video selfie, which blocks the connection.'},
+ facebook:{state:'need',text:'By hand for now. Log in once in the Facebook phone app to clear the selfie check, then Claude can connect it.'}};
+const NAMES={youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook'};
+const PL={ok:'Connected',need:'Needs you',no:'Not set up'};
+function renderAcc(){const a=ACC||ACC_DEFAULT;$('acc').innerHTML=Object.keys(NAMES).map(k=>{const v=a[k]||{state:'no',text:''};const st=['ok','need','no'].includes(v.state)?v.state:'no';return `<div><h3>${NAMES[k]}</h3><span class="pill ${st}">${PL[st]}</span><p style="margin:0">${esc(v.text)}</p></div>`}).join('')}
+function counts(){const c={all:VIDS.length,pending:0,approved:0,rejected:0,posted:0};VIDS.forEach(v=>{c[v.status||'pending']=(c[v.status||'pending']||0)+1});return c}
+function renderStats(){const c=counts();$('stats').innerHTML=[['all','videos'],['pending','to review'],['approved','approved'],['posted','posted']].map(([k,l])=>`<span class="stat"><b>${c[k]||0}</b>${l}</span>`).join('');
+ $('filters').innerHTML=[['all','All'],['pending','To review'],['approved','Approved'],['rejected','Rejected'],['posted','Posted']].map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l} (${c[k]||0})</button>`).join('')}
+function renderGrid(){const list=VIDS.filter(v=>filter==='all'||(v.status||'pending')===filter).sort((a,b)=>(b.batch||0)-(a.batch||0)||(a.order||0)-(b.order||0));
+ if(!VIDS.length){$('grid').innerHTML='<p class="small">No videos yet. Claude adds new batches here.</p>';return}
+ if(!list.length){$('grid').innerHTML='<p class="small">Nothing in this list.</p>';return}
+ $('grid').innerHTML=list.map(v=>{const st=v.status||'pending';const file=/^[\w-]+\.mp4$/.test(v.file||'')?v.file:'';
+  return `<article class="card ${st}" data-id="${esc(v.id)}">
+  ${file?`<video src="p/${file}" controls playsinline preload="metadata"></video>`:''}
+  <h3>${esc(v.title)}</h3>
+  <div class="meta"><span class="tag">${esc(v.format)}</span><span class="tag">${esc(v.seconds)} s</span><span class="tag s-${st}">${esc(st)}</span></div>
+  <textarea aria-label="Caption" data-cap>${esc(v.caption)}</textarea>
+  <div class="row"><button class="btn ok" data-act="approved">Approve</button><button class="btn no" data-act="rejected">Reject</button></div>
+  <button class="btn copy" data-copy>Copy caption</button>
+  ${v.targets?`<span class="small"><b>Posts to:</b> ${esc(v.targets)}</span>`:''}
+  <span class="small">${esc(v.pc||'')}</span></article>`}).join('')}
+
+let ST=null,REPS=[];const fmt=n=>(n||0).toLocaleString();
+function renderNums(){if(!ST)return;const A=ST.accounts||{},mx=Math.max(1,...(ST.history||[]).map(h=>h.total||0));
+ const NM={yt_main:'YouTube · Orbiont',yt_gym:'YouTube · Glow-Up Grid',ig_main:'Instagram · @orbiontapp',ig_gym:'Instagram · @orbiont.gym',ig_winterarc:'Instagram · @orbiont.winterarc'};
+ $('nums').innerHTML=`<div class="big"><div><b>${fmt(ST.total)}</b>total views</div><div><b>${fmt(ST.today)}</b>views since yesterday</div><div><b>${fmt(ST.followers)}</b>followers + subs</div><div><b>${fmt(ST.likes)}</b>likes (Instagram)</div><div><b>${fmt(ST.comments)}</b>comments</div><div><b>${fmt(ST.posts)}</b>videos on accounts</div></div>
+ ${(ST.missing||[]).length?`<p class="note">Not updated this run: ${ST.missing.map(k=>esc(NM[k]||k)).join(', ')} (shows last known numbers${(ST.missing||[]).every(k=>!A[k])?', none yet':''}).</p>`:''}
+ <h3>Per account</h3><div class="big">${Object.keys(NM).map(k=>{const a=A[k];return `<div><span class="small">${NM[k]}</span><b>${a?fmt(a.views):'–'}</b>views${a?`<br><span class="small">${fmt(a.followers)} ${k.startsWith('yt')?'subs':'followers'} · ${fmt(a.posts)} videos${a.likes!=null?` · ${fmt(a.likes)} likes`:''}</span>`:''}</div>`}).join('')}</div>
+ <h3>Total views by day</h3><div class="bars">${(ST.history||[]).slice(-14).map(h=>`<div><span class="small" style="width:52px">${esc(h.d)}</span><i style="width:${Math.round(70*(h.total||0)/mx)}%"></i><span class="small">${fmt(h.total)}</span></div>`).join('')}</div>
+ ${(ST.top||[]).length?`<h3>Top machine videos</h3><div class="bars">${ST.top.map(t=>`<div><span class="small">${fmt(t.views)} · ${esc(t.title||t.id)}</span></div>`).join('')}</div>`:''}
+ <p class="small">Numbers come straight from YouTube and Instagram, for every video on each account. Updated ${esc(ST.updated||'')}</p>`}
+function renderReps(){const l=REPS.filter(r=>r.status!=='posted').sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
+ $('reps').innerHTML=l.length?l.map(r=>`<article class="card ${esc(r.status||'pending')}" data-rid="${esc(r.id)}"><span class="small"><b>${esc(r.author)}</b> on ${esc(r.where)}</span><p style="margin:0">${esc(r.text)}</p><textarea aria-label="Reply" data-rtext>${esc(r.draft)}</textarea><div class="row"><button class="btn ok" data-ract="approved">Approve</button><button class="btn no" data-ract="rejected">Skip</button></div></article>`).join(''):'<p class="small">No new comments.</p>'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ract]');if(!b||!db)return;const c=b.closest('[data-rid]');
+ try{await db.doc('replies/'+c.dataset.rid).update({status:b.dataset.ract,draft:c.querySelector('[data-rtext]').value})}catch(err){c.querySelector('.small').textContent='Could not save'}});
+function render(){renderStats();renderGrid();renderAcc()}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['review','numbers','replies','accounts','machine'].forEach(n=>$('tab-'+n).hidden=n!==t.dataset.tab);return}
+ const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
+ const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;
+ if(e.target.closest('[data-copy]')){const txt=card.querySelector('[data-cap]').value;try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied ✓'}catch{e.target.textContent='Select the caption and copy'}return}
+ const a=e.target.closest('[data-act]');if(a){if(!db){$('dbnote').hidden=false;return}
+  const v=VIDS.find(x=>x.id===id);const next=v.status===a.dataset.act?'pending':a.dataset.act;
+  a.disabled=true;try{await db.doc('videos/'+id).update({status:next,caption:card.querySelector('[data-cap]').value,decidedAt:new Date().toISOString()})}catch(err){$('dbnote').hidden=false;$('dbnote').textContent='Could not save: '+(err&&err.message||err)}a.disabled=false}
+});
+document.addEventListener('change',async e=>{if(!e.target.matches('[data-cap]')||!db)return;const id=e.target.closest('.card').dataset.id;try{await db.doc('videos/'+id).update({caption:e.target.value})}catch{}});
+renderAcc();
+(async()=>{const timer=setTimeout(()=>{if(!VIDS.length){$('grid').innerHTML='<p class="small">Could not load the video list. Reload the page to try again.</p>';$('dbnote').hidden=false}},10000);
+ const {data:{session}}=await SB.auth.getSession();
+ if(!session){clearTimeout(timer);$('login').hidden=false;document.querySelector('nav').hidden=true;document.querySelectorAll('section').forEach(x=>x.hidden=true);
+  $('go').onclick=async()=>{const {error}=await SB.auth.signInWithOtp({email:$('em').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});$('lmsg').textContent=error?error.message:'Check your email for the link.'};return}
+ db=makeDb();
+ db.collection('videos').onSnapshot(snap=>{clearTimeout(timer);VIDS=snap.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{clearTimeout(timer);$('dbnote').hidden=false});
+ db.doc('status/stats').onSnapshot(d=>{ST=d.exists?d.data():null;renderNums()},()=>{});
+ db.collection('replies').onSnapshot(q=>{REPS=q.docs.map(d=>({id:d.id,...d.data()}));renderReps()},()=>{});
+ db.doc('status/accounts').onSnapshot(d=>{ACC=d.exists?d.data():null;renderAcc()},()=>{});
+})();
+}</script>
+</body></html>

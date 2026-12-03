@@ -6,7 +6,7 @@ JOBS = __JOBS__
 RAW = "https://raw.githubusercontent.com/lsever13524-design/orbiont-videos/main/v/"
 YT = {"main": "orbiont-main", "gym": "gym"}; IG = {"main": "orbiontapp", "gym": "gym", "winterarc": "winterarc"}
 def one(j):
-    time.sleep(j.get("n", 0) * random.randint(120, 300) + random.randint(0, 60))   # look human: no two posts at once
+    time.sleep(j.get("n", 0) * random.randint(60, 100) + random.randint(0, 20))   # look human: no two posts at once
     r = {"id": j["id"], "niche": j["niche"], "format": j.get("format", "vs_rating"), "title": j["title"]}
     p = f"/tmp/{j['id']}.mp4"; open(p, "wb").write(requests.get(RAW + j["id"] + ".mp4", timeout=90).content)
     up, err = upload_local_file(p); up = up.get("data", up) if isinstance(up, dict) else {}

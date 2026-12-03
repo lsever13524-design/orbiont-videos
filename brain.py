@@ -56,21 +56,22 @@ if __name__ == "__main__":
         save(b); print("recorded", len(b["posts"]))
     elif cmd == "recent":   # posts from the last 14 days, for engage_wb.py
         now = time.time(); print(json.dumps([{k: p[k] for k in ("id", "niche", "yt", "ig") if k in p} for p in b["posts"] if now - p["t"] <= 14 * 86400]))
-    elif cmd == "update":   # engage_wb output -> latest views per post -> stats.json for the Studio
+    elif cmd == "update":   # engage_wb output -> stats.json for the Studio. Totals = REAL account numbers (all videos), last known if a platform errored.
         e = json.load(open(sys.argv[2])); vw = e.get("views", {})
         for p in b["posts"]:
             if p["id"] in vw: p["last"] = vw[p["id"]]
-        L = lambda p, k: (p.get("last") or {}).get(k, 0)
-        tot = sum(L(p, "yt") + L(p, "ig") for p in b["posts"]); hist = b.setdefault("history", [])
-        d = time.strftime("%d.%m"); prev = hist[-1]["total"] if hist else 0
-        hist[:] = [h for h in hist if h["d"] != d] + [{"d": d, "total": tot}]; hist[:] = hist[-30:]
-        byn = {n: sum(L(p, "yt") + L(p, "ig") for p in b["posts"] if p["niche"] == n) for n in NICHES}
-        top = sorted(b["posts"], key=lambda p: -(L(p, "yt") + L(p, "ig")))[:5]
-        st = {"total": tot, "yt": sum(L(p, "yt") for p in b["posts"]), "ig": sum(L(p, "ig") for p in b["posts"]), "posts": len(b["posts"]),
-              "today": max(0, tot - prev), "comments": b.get("comments", 0) + len(e.get("comments", [])), "byNiche": byn, "history": hist,
-              "top": [{"id": p["id"], "title": p.get("title", p["format"]), "views": L(p, "yt") + L(p, "ig")} for p in top],
-              "updated": time.strftime("%d.%m %H:%M UTC")}
-        b["comments"] = st["comments"]; json.dump(st, open("stats.json", "w")); print(json.dumps({"total": tot, "new_comments": len(e.get("comments", []))}))
+        A = b.setdefault("acc", {}); A.update(e.get("accounts", {}))
+        S = lambda k, f=lambda a: True: sum(a.get(k, 0) for a in A.values() if f(a))
+        tot = S("views"); hist = b.setdefault("history", []); d = time.strftime("%d.%m"); prev = ([h["total"] for h in hist if h["d"] != d] or [tot])[-1]
+        hist[:] = ([h for h in hist if h["d"] != d] + [{"d": d, "total": tot}])[-30:]
+        L = lambda p: sum((p.get("last") or {}).values())
+        top = sorted([p for p in b["posts"] if L(p)], key=lambda p: -L(p))[:5]
+        st = {"total": tot, "yt": S("views", lambda a: a["platform"] == "yt"), "ig": S("views", lambda a: a["platform"] == "ig"),
+              "followers": S("followers"), "likes": S("likes"), "comments": S("comments"), "posts": S("posts"), "machinePosts": len(b["posts"]),
+              "today": max(0, tot - prev), "byNiche": {n: S("views", lambda a, n=n: a["niche"] == n) for n in NICHES},
+              "accounts": A, "missing": sorted(set(["yt_main", "yt_gym", "ig_main", "ig_gym", "ig_winterarc"]) - set(e.get("accounts", {}))),
+              "history": hist, "top": [{"id": p["id"], "title": p.get("title", p["format"]), "views": L(p)} for p in top], "updated": time.strftime("%d.%m %H:%M UTC")}
+        json.dump(st, open("stats.json", "w")); print(json.dumps({"total": tot, "missing": st["missing"], "new_comments": len(e.get("comments", []))}))
     elif cmd == "report":
         for k, v in sorted(b["arms"].items(), key=lambda kv: -kv[1]["a"] / (kv[1]["a"] + kv[1]["b"])):
             print(f"{k:32s} win {v['a'] - 1} lose {v['b'] - 1}")

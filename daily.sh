@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 python3 -c "import cairo" 2>/dev/null || pip install -q --break-system-packages pycairo >/dev/null 2>&1
 fc-list | grep -qi "comic relief" || echo "WARN: Comic Relief font missing" >&2
 python3 brain.py plan >/dev/null
-mkdir -p v previews
+mkdir -p v site/p
 D=$(date +%Y%m%d)
 python3 - "$D" <<'EOF'
 import json, sys, subprocess
@@ -17,7 +17,7 @@ for s in json.load(open("tonight.json")):
     if r.returncode: print("FAIL", vid, r.stderr[-300:], file=sys.stderr); continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"v/{vid}.mp4", "-vf", "scale=540:960", "-c:v", "libx264",
                     "-preset", "veryfast", "-crf", "30", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
-                    f"previews/{vid}.mp4"], check=True)
+                    f"site/p/{vid}.mp4"], check=True)
     hook = {"vs_rating": "Who wins? 👀", "two_types": "Which one are you? 👀", "pov_story": "POV: you finally made a plan 😤",
             "expectation_reality": "Expectation vs reality 💀", "rank_up": "What rank are you? 🏆"}[s["format"]]
     tags = {"main": "#shorts #glowup #discipline #animation", "gym": "#shorts #gym #gymtok #glowup #animation",
