@@ -138,3 +138,87 @@ def _face(c, x, y, r, f, t, blink, talk):
         c.set_source_rgb(*WHITE if mouth == "grit" else INK); c.fill_preserve(); c.set_source_rgb(*INK); c.stroke()
         if mouth == "grit":
             for i in range(1, 4): gx = x - mw * 0.8 + i * mw * 0.4; c.move_to(gx, my - r * 0.07); c.line_to(gx, my + r * 0.07); c.stroke()
+
+
+# ---------------------------------------------------------------- the REAL skinny guy on the skeleton
+# Head = the original drawing (face removed, faces drawn in the same style); body = code drawn to the original's
+# proportions and line weight. All numbers are in the original pose's pixels (309 x 709), scaled to height h.
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__)); _ASSETS = os.path.join(_HERE, "..", "assets")
+_SPR = {}
+def _sprite(name):
+    if name not in _SPR: _SPR[name] = cairo.ImageSurface.create_from_png(os.path.join(_ASSETS, name))
+    return _SPR[name]
+
+LW = 11.0   # outline width of the original drawing (px at 709 tall)
+
+def _cap(c, pts, w):
+    for col, lw in ((INK, w + 2 * LW), (WHITE, w)):
+        c.set_source_rgb(*col); c.set_line_width(lw); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.move_to(*pts[0])
+        for q in pts[1:]: c.line_to(*q)
+        c.stroke()
+
+def _oval(c, x, y, rx, ry, rot=0.0):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(rx, ry); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+    c.set_source_rgb(*WHITE); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(LW); c.stroke()
+
+def _face2(c, f, t, blink, talk):
+    """faces in the original's style (head sprite pixels): round dot eyes, thick bar brows, short mouth"""
+    eyes, mouth, brows = f
+    if blink and (t % 3.3) < 0.12 and eyes in ("dot", "angry", "wide"): eyes = "closed"
+    if talk and int(t * 9) % 2: mouth = "open"
+    c.set_source_rgb(*INK); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(12)
+    for s, ex in ((-1, 118), (1, 220)):
+        ey = 165
+        if eyes == "dot": c.arc(ex, ey, 10, 0, 7); c.fill()
+        elif eyes == "angry": c.arc(ex, ey + 3, 10, 0, 7); c.fill()
+        elif eyes == "wide":
+            c.arc(ex, ey, 22, 0, 7); c.set_source_rgb(*WHITE); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(8); c.stroke(); c.arc(ex, ey, 9, 0, 7); c.fill(); c.set_line_width(12)
+        elif eyes == "closed": c.move_to(ex - 16, ey); c.line_to(ex + 16, ey); c.stroke()
+        elif eyes == "happy": c.arc_negative(ex, ey + 8, 16, -0.15, math.pi + 0.15); c.stroke()
+        by = 131; inner = ex - s * 28; outer = ex + s * 30
+        if brows == "none": c.move_to(ex - 28, by); c.line_to(ex + 28, by); c.stroke()
+        elif brows == "angry": c.move_to(outer, by - 8); c.line_to(inner, by + 10); c.stroke()
+        elif brows == "worried": c.move_to(outer, by + 8); c.line_to(inner, by - 10); c.stroke()
+        elif brows == "up": c.move_to(ex - 28, by - 14); c.line_to(ex + 28, by - 14); c.stroke()
+    mx, my = 172, 232
+    if mouth == "line": c.move_to(mx - 24, my); c.line_to(mx + 24, my); c.stroke()
+    elif mouth == "smile": c.arc_negative(mx, my - 26, 34, math.pi * 0.8, math.pi * 0.2); c.stroke()
+    elif mouth == "frown": c.arc(mx, my + 26, 28, math.pi * 1.2, math.pi * 1.8); c.stroke()
+    elif mouth in ("open", "o", "grit"):
+        c.set_line_width(9)
+        if mouth == "open": c.move_to(mx - 36, my - 10); c.curve_to(mx - 34, my + 44, mx + 34, my + 44, mx + 36, my - 10); c.close_path()
+        elif mouth == "o": c.arc(mx, my + 4, 16, 0, 7)
+        else: c.rectangle(mx - 30, my - 12, 60, 24)
+        c.set_source_rgb(*(WHITE if mouth == "grit" else INK)); c.fill_preserve(); c.set_source_rgb(*INK); c.stroke()
+        if mouth == "grit":
+            for gx in (mx - 10, mx + 10): c.move_to(gx, my - 12); c.line_to(gx, my + 12); c.stroke()
+
+def draw_real(c, x, feet_y, h, pose, face="neutral", t=0.0, flip=False, blink=True, talk=False):
+    """the original skinny guy, moved by the skeleton. x = body centre, feet_y = floor, h = full height."""
+    P = full(pose); k = h / 709.0; cx = 155
+    c.save(); c.translate(x, feet_y); c.scale(k * (-1 if flip else 1), k); c.translate(-cx, -709 + P["bob"] * 0.7)
+    breath = math.sin(t * 2 * math.pi / 1.8) * 3
+    # legs
+    for side, hx in (("l", 120), ("r", 190)):
+        sg = -1 if side == "l" else 1; lift = P[side + "_lift"]; ha = sg * P[side + "_hip"]
+        kx, ky = _pt(hx, 520, ha, 92 * (1 - 0.7 * lift)); fx, fy = _pt(kx, ky, ha + sg * P[side + "_kn"], 88 * (1 - 0.3 * lift))
+        _cap(c, [(hx, 520), (kx, ky), (fx, fy)], 44)
+        _oval(c, fx + sg * 16, fy + 6, 40, 20)
+    # torso (bean like the original), rotates around the hips
+    c.save(); c.translate(cx, 530); c.rotate(math.radians(P["torso"])); c.translate(-cx, -530)
+    c.new_path(); top = 305 - breath
+    c.move_to(cx, top); c.curve_to(cx + 80, top, cx + 112, 370, cx + 112, 440); c.curve_to(cx + 112, 520, cx + 70, 545, cx, 545)
+    c.curve_to(cx - 70, 545, cx - 112, 520, cx - 112, 440); c.curve_to(cx - 112, 370, cx - 80, top, cx, top); c.close_path()
+    c.set_source_rgb(*WHITE); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(LW); c.stroke()
+    # arms (thin, from the body edge, in front of the torso like the drawing)
+    for side, sx in (("l", cx - 78), ("r", cx + 78)):
+        sg = -1 if side == "l" else 1
+        ex, ey = _pt(sx, 350, sg * P[side + "_sh"], 98); hx, hy = _pt(ex, ey, sg * (P[side + "_sh"] + P[side + "_el"]), 92)
+        _cap(c, [(sx, 350), (ex, ey), (hx, hy)], 32)
+    # head: the original drawing, blank face + code face, turns around the neck
+    c.translate(cx, 318); c.rotate(math.radians(P["head"])); c.translate(-159.8, -318)
+    c.set_source_surface(_sprite("rig_head_skinny_blank.png"), 0, 0); c.get_source().set_filter(cairo.FILTER_BEST); c.paint()
+    _face2(c, FACES.get(face, FACES["neutral"]), t, blink, talk)
+    c.restore(); c.restore()

@@ -18,6 +18,6 @@ for f in range(int(6.2 * FPS)):
         if name == "laugh": pose["bob"] = pose.get("bob", 0) - abs(math.sin(t * 14)) * 18; pose["torso"] += math.sin(t * 14) * 3
         if name == "wave": pose["r_el"] = -55 + math.sin(t * 12) * 30
         if name == "cheer": pose["bob"] = -abs(math.sin(t * 9)) * 60
-    rig.draw(c, x, 1700, 1250, pose, face, t, talk=(name == "laugh"))
+    rig.draw_real(c, x, 1700, 1250, pose, face, t, talk=(name == "laugh"))
     p.stdin.write(surf.get_data())
 p.stdin.close(); p.wait()
