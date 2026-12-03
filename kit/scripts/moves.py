@@ -137,6 +137,31 @@ class Reel(Video):
             if t > 0.42: word(c, "!!", 290, 700, 150, t - 0.42, rot=-0.1)
         self.add(dur, s, [("boing", 0.42)], self.ns())
 
+    @move("rig", "the REAL skinny guy on a skeleton does an action: wave|laugh|point|cheer|shrug|facepalm|sad|flex|hips (optional walk-in)")
+    def rig_act(self, action="laugh", face=None, enter=False, dur=1.5, label=None):
+        import rig
+        face = face or {"laugh": "laugh", "cheer": "happy", "wave": "happy", "point": "smug", "sad": "sad", "facepalm": "sad",
+                        "shrug": "neutral", "flex": "lockin", "hips": "smug"}.get(action, "neutral")
+        walk = 0.9 if enter else 0.0
+        def s(c, t):
+            x = 540
+            if t < walk:
+                pose = rig.WALK(t); x = -260 + 800 * rig.ease(t / walk); f = "neutral"
+            else:
+                u = t - walk; pose = rig.lerp_pose(rig.WALK(walk) if enter else {}, rig.POSES.get(action, {}), rig.ease(u / 0.28)); f = face
+                if action == "wave": pose["r_el"] += math.sin(u * 13) * 30
+                if action == "laugh": pose["bob"] -= abs(math.sin(u * 15)) * 16; pose["torso"] += math.sin(u * 15) * 3
+                if action == "cheer": pose["bob"] -= abs(math.sin(u * 8)) * 70
+                if action == "facepalm": pose["head"] += math.sin(u * 9) * 5
+                if action == "sad": pose["bob"] += min(1, u) * 10
+                if action == "point": pose["r_sh"] += math.sin(min(1, u * 3) * math.pi) * 6
+            rig.draw_real(c, x, 1820, 1300, pose, f, t, talk=(action == "laugh"))
+            if label: hand(c, label, 330, 110, t=t)
+            if action == "laugh" and t > walk + 0.15: word(c, "HAHA", 760, 520, 110, t - walk - 0.15, rot=0.12)
+        snd = {"laugh": [("mumble", walk + 0.1, {"n_syll": 4, "pitch": 0.9})], "cheer": [("boing", walk)], "sad": [("sad_ding", walk + 0.2)],
+               "wave": [("pop", walk)], "point": [("pop", walk)], "facepalm": [("pop", walk + 0.1, {"pitch": 0.7})]}.get(action, [("pop", walk)])
+        self.add(dur + walk, s, snd, self.ns())
+
     @move("reaction", "one laughs and points (HAHA), the other facepalms")
     def react_laugh_point(self, laugher="jk_laughpoint", target="skinny_blank", target_after="sk_facepalm", dur=1.3):
         def s(c, t):
@@ -448,6 +473,7 @@ def fmt_two_types(seed):
     for i, (a, b, sa, sb) in enumerate(chosen):
         r.txt_split(a, b, "NO PLAN", "HAS A PLAN", lsub=rng.choice(sa) if isinstance(sa, list) else sa, rsub=rng.choice(sb) if isinstance(sb, list) else sb)
         if i < 2: gags[i]()
+    if rng.random() < 0.5: r.rig_act(rng.choice(["facepalm", "shrug", "sad"]), label=rng.choice(["ME, EVERY MONDAY:", "ME AT 6 AM:", "MY MOTIVATION:"]))
     r.react_face("skf_lockin"); r.txt_montage("skinny_lockin*", "DAY 1", 1.0, first=True); r.txt_montage(rng.choice(DAY_POSES[:-1]), f"DAY {rng.randint(40, 200)}")
     r.enter_walk("jacked", "jacked_stand", dur=1.2)
     r.react_laugh_point("jk_laughpoint", "skinny_blank", "sk_facepalm") if rng.random() < 0.5 else r.com_freeze("skinny_couch")
@@ -500,6 +526,13 @@ def fmt_rank_up(seed):
 
 FORMATS = {"vs_rating": fmt_vs_rating, "two_types": fmt_two_types, "pov_story": fmt_pov_story,
            "expectation_reality": fmt_expectation_reality, "rank_up": fmt_rank_up}
+
+_orig_end = Reel.end_card
+def _end_with_rig(self, *a, **k):
+    """sometimes the skeleton guy celebrates right before the end card (variety + real movement)"""
+    if self.rng.random() < 0.35: self.rig_act(self.rng.choice(["cheer", "point", "hips", "wave"]), enter=self.rng.random() < 0.4, dur=1.2)
+    return _orig_end(self, *a, **k)
+Reel.end_card = _end_with_rig
 
 HOOK = None   # set by --hook: replaces the first title card with the Hook Lab hook
 _orig_title = Reel.txt_title
