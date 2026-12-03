@@ -156,7 +156,10 @@ class Reel(Video):
                 if action == "sad": pose["bob"] += min(1, u) * 10
                 if action == "point": pose["r_sh"] += math.sin(min(1, u * 3) * math.pi) * 6
             rig.draw_real(c, x, 1820, 1300, pose, f, t, talk=(action == "laugh"))
-            if label: hand(c, label, 330, 110, t=t)
+            if label:   # caption on top, wrapped to 2 lines so it stays big
+                w_ = label.split(); h_ = (len(w_) + 1) // 2 if len(label) > 18 else len(w_)
+                for j, ln in enumerate([" ".join(w_[:h_]), " ".join(w_[h_:])]):
+                    if ln: hand(c, ln, 300 + j * 125, 112, t=t)
             if action == "laugh" and t > walk + 0.15: word(c, "HAHA", 760, 520, 110, t - walk - 0.15, rot=0.12)
         snd = {"laugh": [("mumble", walk + 0.1, {"n_syll": 4, "pitch": 0.9})], "cheer": [("boing", walk)], "sad": [("sad_ding", walk + 0.2)],
                "wave": [("pop", walk)], "point": [("pop", walk)], "facepalm": [("pop", walk + 0.1, {"pitch": 0.7})]}.get(action, [("pop", walk)])
@@ -369,29 +372,29 @@ class Reel(Video):
         self.add(dur, s, snd, self.ns())
 
     @move("text", "split screen: two sides with labels (2 TYPES / EXPECTATION vs REALITY)")
-    def txt_split(self, left, right, llabel, rlabel, dur=1.5, lsub=None, rsub=None):
+    def txt_split(self, left, right, llabel, rlabel, dur=1.6, lsub=None, rsub=None):
+        """TOP / BOTTOM split (fits a tall phone screen): the top half shows first, the bottom half lands 0.35 s later"""
+        def cap(c, text, y, size, font_hand=True):
+            c.save()
+            if font_hand: c.select_font_face(FONT_HAND, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            else: c.select_font_face(FONT_BADGE)
+            c.set_font_size(size); e = c.text_extents(text); k = min(1, (W - 80) / e.x_advance)
+            c.translate(W / 2, y); c.scale(k, k); c.move_to(-e.x_advance / 2, 0); c.text_path(text)
+            c.set_source_rgb(1, 1, 1); c.set_line_width(size * 0.16); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve(); c.set_source_rgb(*INK); c.fill(); c.restore()
         def s(c, t):
             for side, p, lab, sub in ((0, left, llabel, lsub), (1, right, rlabel, rsub)):
-                c.save(); c.rectangle(side * W / 2, 0, W / 2, H); c.clip()
+                y0 = side * H / 2; ts = t - (0.35 if side else 0.0)
+                c.save(); c.rectangle(0, y0, W, H / 2); c.clip()
                 c.set_source_rgb(*((0.93, 0.84, 0.82) if side == 0 else (0.86, 0.92, 0.84))); c.paint()
-                cx = W / 4 + side * W / 2; ground(c, 1660)
-                hh = fit(p, 1150, 520); c.save(); boil(c, t, f"sp{side}{p}"); draw_pose(c, loopname(p, t), cx, 1660, hh); c.restore()
+                if ts >= 0:
+                    sl = (1 - ease(min(1, ts / 0.22))) * (W if side else 0)          # bottom half slides in from the right
+                    c.translate(sl, 0); ground(c, y0 + 820)
+                    hh = fit(p, 640, 900); c.save(); boil(c, t, f"sp{side}{p}"); draw_pose(c, loopname(p, t), 540, y0 + 820, hh); c.restore()
+                    cap(c, lab, y0 + 110, 86, font_hand=False)
+                    if sub: cap(c, sub, y0 + 905, 88)
                 c.restore()
-                c.save(); c.select_font_face(FONT_BADGE); c.set_font_size(84); e = c.text_extents(lab)
-                k = min(1, (W / 2 - 40) / e.x_advance); c.translate(cx, 300); c.scale(k, k); c.move_to(-e.x_advance / 2, 0)
-                c.text_path(lab); c.set_source_rgb(1, 1, 1); c.set_line_width(10); c.stroke_preserve(); c.set_source_rgb(*INK); c.fill(); c.restore()
-                if sub:
-                    # big caption, wrapped onto 2 lines when long (was one shrinking line)
-                    c.save(); c.select_font_face(FONT_HAND, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(74)
-                    ws = sub.split(); lines = [sub]
-                    if c.text_extents(sub).x_advance > W / 2 - 40 and len(ws) > 1:
-                        h_ = max(range(1, len(ws)), key=lambda i: -abs(len(" ".join(ws[:i])) - len(" ".join(ws[i:])))); lines = [" ".join(ws[:h_]), " ".join(ws[h_:])]
-                    for j, ln in enumerate(lines):
-                        e = c.text_extents(ln); k = min(1, (W / 2 - 40) / e.x_advance); c.save(); c.translate(cx, 1760 + j * 82 - (len(lines) - 1) * 40); c.scale(k, k)
-                        c.move_to(-e.x_advance / 2, 0); c.text_path(ln); c.set_source_rgb(1, 1, 1); c.set_line_width(12); c.stroke_preserve(); c.set_source_rgb(*INK); c.fill(); c.restore()
-                    c.restore()
-            c.set_source_rgb(*INK); c.set_line_width(10); c.move_to(W / 2, 0); c.line_to(W / 2, H); c.stroke()
-        self.add(dur, s, [("whoosh", 0.0, {"d": 0.25}), ("pop", 0.1)], self.ns())
+            c.set_source_rgb(*INK); c.set_line_width(10); c.move_to(0, H / 2); c.line_to(W, H / 2); c.stroke()
+        self.add(dur, s, [("whoosh", 0.0, {"d": 0.25}), ("pop", 0.35)], self.ns())
 
     @move("text", "manga burst power-up with flash (reveal / glow-up)")
     def txt_burst(self, p, dur=1.6, steps=None):
@@ -524,7 +527,22 @@ def fmt_rank_up(seed):
     r.txt_rank("jacked_flex", "legend", dur=1.6)
     r.end_card(["RANK UP", "YOUR REAL LIFE"] if NICHE == "main" else ends(rng), "sk_hips"); return r
 
-FORMATS = {"vs_rating": fmt_vs_rating, "two_types": fmt_two_types, "pov_story": fmt_pov_story,
+WHEN = {"main": [("when someone says \"start monday\"", "facepalm"), ("when the plan actually works", "cheer"), ("when your friend is still \"resting\"", "laugh"),
+                 ("when the alarm rings", "sad"), ("done by 9am. again.", "hips"), ("when they ask your secret", "shrug"), ("when you see your old self", "point")],
+        "gym": [("when the gym crush walks in", "wave"), ("when it's leg day", "sad"), ("when you hit a new PR", "flex"), ("when your gym bro skips", "laugh"),
+                ("when the mirror finally agrees", "hips"), ("someone curling in the squat rack", "facepalm"), ("rest day? never met her", "shrug")],
+        "winterarc": [("5am. -10 degrees. day 1.", "sad"), ("winter arc day 1", "flex"), ("\"it's just a phase\"", "laugh"), ("friends go out. you lock in.", "shrug"),
+                      ("winter arc day 90", "cheer"), ("\"new year new me\" people", "facepalm"), ("when spring comes", "hips")]}
+
+def fmt_when_rig(seed):
+    """full-screen reaction compilation, the skeleton guy is the star: caption on top, he acts it out"""
+    r = Reel({}, seed); rng = r.rng
+    r.txt_title({"gym": ["GYM LIFE", "BE LIKE"], "winterarc": ["WINTER ARC", "BE LIKE"]}.get(NICHE, ["HAVING A PLAN", "BE LIKE"]))
+    picks = rng.sample(WHEN.get(NICHE, WHEN["main"]), 5)
+    for i, (txt, act) in enumerate(picks): r.rig_act(act, label=txt.upper(), enter=(i == 0), dur=1.5)
+    _orig_end(r, ends(rng), "sk_hips"); return r
+
+FORMATS = {"when_rig": fmt_when_rig, "vs_rating": fmt_vs_rating, "two_types": fmt_two_types, "pov_story": fmt_pov_story,
            "expectation_reality": fmt_expectation_reality, "rank_up": fmt_rank_up}
 
 _orig_end = Reel.end_card
