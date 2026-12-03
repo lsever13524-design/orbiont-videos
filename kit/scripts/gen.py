@@ -19,7 +19,7 @@ Recipe keys (see videos/recipes/*.json):
 Every video gets a seed: shot lengths, camera push direction, burst centres and money paths vary,
 so a batch of videos from the same recipe family never looks copy-pasted.
 """
-import sys, os, math, random, json
+import sys, os, math, random, json, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from fx2 import *
@@ -37,8 +37,27 @@ def boil(c, t, seed, amt=1.0):
     c.translate(W / 2, H / 2); c.rotate(r.uniform(-.006, .006) * amt)
     k = 1 + r.uniform(-.006, .006) * amt; c.scale(k, k); c.translate(-W / 2 + r.uniform(-3, 3) * amt, -H / 2 + r.uniform(-3, 3) * amt)
 
+LIFE = True   # characters breathe, sway and land with squash & stretch instead of standing like stickers
+
+def alive(t, seed, h):
+    """(rot, sx, sy) for a living pose. All pivot on the feet, so nobody slides or floats.
+    - pop-in: squash on landing, overshoot, settle (first ~0.35 s of the shot)
+    - breathing: slow stretch up/down; sway: small lean, own phase per character"""
+    if not LIFE: return 0.0, 1.0, 1.0
+    ph = (zlib.crc32(str(seed).encode()) % 628) / 100.0
+    big_ = h > 1500                                   # close-ups move less
+    a_s = 0.008 if big_ else 0.015; a_r = 0.006 if big_ else 0.016
+    sy = 1 + a_s * math.sin(t * 2 * math.pi / 1.7 + ph); sx = 1 - a_s * 0.5 * math.sin(t * 2 * math.pi / 1.7 + ph)
+    rot = a_r * math.sin(t * 2 * math.pi / 2.6 + ph)
+    if 0 <= t < 0.35:                                  # landing: squash -> stretch -> settle
+        u = t / 0.35; k = math.exp(-4 * u) * math.cos(u * 2.6 * math.pi)
+        amt = 0.05 if big_ else 0.11
+        sy *= 1 - amt * k; sx *= 1 + amt * 0.6 * k
+    return rot, sx, sy
+
 def big(c, name, x, top, h, t, seed, flip=False, shadow=False):
-    c.save(); boil(c, t, seed); draw_pose(c, name, x, top + h, h, flip=flip, shadow=shadow); c.restore()
+    rot, sx, sy = alive(t, seed, h)
+    c.save(); boil(c, t, seed); draw_pose(c, name, x, top + h, h, flip=flip, rot=rot, sx=sx, sy=sy, shadow=shadow); c.restore()
 
 def face(c, name, t, seed, w=1500, bottom=2200, cx=540):
     s = pose(name); h = w * s.get_height() / s.get_width(); big(c, name, cx, bottom - h, h, t, seed)
