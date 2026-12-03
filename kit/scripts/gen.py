@@ -37,7 +37,8 @@ def boil(c, t, seed, amt=1.0):
     c.translate(W / 2, H / 2); c.rotate(r.uniform(-.006, .006) * amt)
     k = 1 + r.uniform(-.006, .006) * amt; c.scale(k, k); c.translate(-W / 2 + r.uniform(-3, 3) * amt, -H / 2 + r.uniform(-3, 3) * amt)
 
-LIFE = True   # characters breathe, sway and land with squash & stretch instead of standing like stickers
+LIFE = False  # off: whole-drawing sway also moved beds/desks and looked shaky. Real movement needs the cut-out rig.
+LIFE_OLD = True  # characters breathe, sway and land with squash & stretch instead of standing like stickers
 
 def alive(t, seed, h):
     """(rot, sx, sy) for a living pose. All pivot on the feet, so nobody slides or floats.
