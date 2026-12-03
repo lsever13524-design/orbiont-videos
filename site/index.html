@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111"><meta name="apple-mobile-web-app-capable" content="yes"><title>Orbiont Studio</title>
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="Studio"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#111"><meta name="apple-mobile-web-app-capable" content="yes"><title>Orbiont Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Comic+Relief:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,7 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
  .card .row .btn{min-height:58px;font-size:18px}
  .hlist,.big{grid-template-columns:1fr 1fr}
 }
+#inst[hidden],#instgo[hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -100,6 +101,7 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
   <div class="stats" id="stats"><span class="stat"><b>…</b>loading</span></div>
 </header>
 <div id="login" hidden style="max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:10px"><h2>Log in</h2><input id="em" type="email" autocomplete="username" placeholder="Email" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><button class="btn ok" id="go">Log in</button><p class="small" id="lmsg"></p></div>
+<div id="inst" hidden style="display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0"><span class="small" id="insttxt">Install Studio as an app</span><span style="display:flex;gap:6px"><button class="btn ok" id="instgo" style="min-height:40px;padding:0 14px">Install</button><button class="btn" id="instx" style="min-height:40px;padding:0 12px" aria-label="Close">✕</button></span></div>
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="review">Review</button>
   <button role="tab" aria-selected="false" data-tab="hooks">Hooks</button>
@@ -217,7 +219,7 @@ function renderGrid(){const list=VIDS.filter(v=>filter==='all'||(v.status||'pend
   ${v.hook?`<span class="small"><b>Hook test:</b> ${esc(v.hook)}</span>`:''}
   <textarea aria-label="Caption" data-cap>${esc(v.caption)}</textarea>
   <div class="row"><button class="btn ok" data-act="approved">Approve</button><button class="btn no" data-act="rejected">Reject</button></div>
-  <div class="row"><button class="btn copy" data-copy>Copy caption</button><button class="btn copy" data-hookideas>Hook ideas</button></div>
+  <div class="row"><button class="btn copy" data-copy>Copy caption</button><a class="btn copy" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="https://raw.githubusercontent.com/lsever13524-design/orbiont-videos/main/v/${file}" download>Download</a><button class="btn copy" data-hookideas>Hook ideas</button></div>
   <div class="chooks" data-hookbox hidden></div>
   ${v.targets?`<span class="small"><b>Posts to:</b> ${esc(v.targets)}</span>`:''}
   <span class="small">${esc(v.pc||'')}</span></article>`}).join('')}
@@ -235,6 +237,14 @@ function renderReps(){const l=REPS.filter(r=>r.status!=='posted').sort((a,b)=>(a
  $('reps').innerHTML=l.length?l.map(r=>`<article class="card ${esc(r.status||'pending')}" data-rid="${esc(r.id)}"><span class="small"><b>${esc(r.author)}</b> on ${esc(r.where)}</span><p style="margin:0">${esc(r.text)}</p><textarea aria-label="Reply" data-rtext>${esc(r.draft)}</textarea><div class="row"><button class="btn ok" data-ract="approved">Approve</button><button class="btn no" data-ract="rejected">Skip</button></div></article>`).join(''):'<p class="small">No new comments.</p>'}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ract]');if(!b||!db)return;const c=b.closest('[data-rid]');
  try{await db.doc('replies/'+c.dataset.rid).update({status:b.dataset.ract,draft:c.querySelector('[data-rtext]').value})}catch(err){c.querySelector('.small').textContent='Could not save'}});
+
+/* install as app: Android/desktop get the real Install button, iPhone gets the Share > Add to Home Screen hint */
+(()=>{try{if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||localStorage.getItem('instx'))return;
+ const box=$('inst');let ev=null;$('instx').onclick=()=>{box.hidden=true;try{localStorage.setItem('instx','1')}catch{}};
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent)){$('insttxt').textContent='Install: tap Share ⬆︎ then "Add to Home Screen"';$('instgo').hidden=true;box.hidden=false}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;box.hidden=false});
+ $('instgo').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;box.hidden=true}}catch{}})();
 function render(){renderStats();renderGrid();renderAcc()}
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['review','hooks','numbers','replies','accounts','machine'].forEach(n=>$('tab-'+n).hidden=n!==t.dataset.tab);return}
