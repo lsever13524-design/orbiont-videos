@@ -19,11 +19,13 @@ def load():
 
 def save(b): json.dump(b, open(F, "w"), indent=1)
 
-def plan(b, per=2):
+PER = {"main": 4, "gym": 4, "winterarc": 2}   # YT 4/day (main, gym), IG 2/day (all)
+
+def plan(b, per=None):
     rng = random.Random(); out = []
     for n in NICHES:
         picked = []
-        for _ in range(per):
+        for _ in range(PER[n] if per is None else per):
             if rng.random() < 0.2: f = rng.choice(FORMATS)                       # experiment
             else: f = max(FORMATS, key=lambda f: rng.betavariate(b["arms"][f"{n}|{f}"]["a"], b["arms"][f"{n}|{f}"]["b"]))
             if f in picked: f = rng.choice([x for x in FORMATS if x not in picked])
@@ -52,6 +54,23 @@ if __name__ == "__main__":
     elif cmd == "record":
         for p in json.load(open(sys.argv[2])): p.setdefault("t", time.time()); b["posts"].append(p)
         save(b); print("recorded", len(b["posts"]))
+    elif cmd == "recent":   # posts from the last 14 days, for engage_wb.py
+        now = time.time(); print(json.dumps([{k: p[k] for k in ("id", "niche", "yt", "ig") if k in p} for p in b["posts"] if now - p["t"] <= 14 * 86400]))
+    elif cmd == "update":   # engage_wb output -> latest views per post -> stats.json for the Studio
+        e = json.load(open(sys.argv[2])); vw = e.get("views", {})
+        for p in b["posts"]:
+            if p["id"] in vw: p["last"] = vw[p["id"]]
+        L = lambda p, k: (p.get("last") or {}).get(k, 0)
+        tot = sum(L(p, "yt") + L(p, "ig") for p in b["posts"]); hist = b.setdefault("history", [])
+        d = time.strftime("%d.%m"); prev = hist[-1]["total"] if hist else 0
+        hist[:] = [h for h in hist if h["d"] != d] + [{"d": d, "total": tot}]; hist[:] = hist[-30:]
+        byn = {n: sum(L(p, "yt") + L(p, "ig") for p in b["posts"] if p["niche"] == n) for n in NICHES}
+        top = sorted(b["posts"], key=lambda p: -(L(p, "yt") + L(p, "ig")))[:5]
+        st = {"total": tot, "yt": sum(L(p, "yt") for p in b["posts"]), "ig": sum(L(p, "ig") for p in b["posts"]), "posts": len(b["posts"]),
+              "today": max(0, tot - prev), "comments": b.get("comments", 0) + len(e.get("comments", [])), "byNiche": byn, "history": hist,
+              "top": [{"id": p["id"], "title": p.get("title", p["format"]), "views": L(p, "yt") + L(p, "ig")} for p in top],
+              "updated": time.strftime("%d.%m %H:%M UTC")}
+        b["comments"] = st["comments"]; json.dump(st, open("stats.json", "w")); print(json.dumps({"total": tot, "new_comments": len(e.get("comments", []))}))
     elif cmd == "report":
         for k, v in sorted(b["arms"].items(), key=lambda kv: -kv[1]["a"] / (kv[1]["a"] + kv[1]["b"])):
             print(f"{k:32s} win {v['a'] - 1} lose {v['b'] - 1}")

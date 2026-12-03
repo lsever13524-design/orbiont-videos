@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nightly render: brain picks 6 videos, render them, make previews, push. Prints a short JSON summary.
+# Nightly render: brain picks 10 videos (main 4, gym 4, winterarc 2), render them, make previews, push. Prints a short JSON summary.
 set -e
 cd "$(dirname "$0")"
 python3 -c "import cairo" 2>/dev/null || pip install -q --break-system-packages pycairo >/dev/null 2>&1
