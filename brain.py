@@ -56,22 +56,23 @@ if __name__ == "__main__":
         save(b); print("recorded", len(b["posts"]))
     elif cmd == "recent":   # posts from the last 14 days, for engage_wb.py
         now = time.time(); print(json.dumps([{k: p[k] for k in ("id", "niche", "yt", "ig") if k in p} for p in b["posts"] if now - p["t"] <= 14 * 86400]))
-    elif cmd == "update":   # engage_wb output -> stats.json for the Studio. Totals = REAL account numbers (all videos), last known if a platform errored.
-        e = json.load(open(sys.argv[2])); vw = e.get("views", {})
-        for p in b["posts"]:
-            if p["id"] in vw: p["last"] = vw[p["id"]]
-        A = b.setdefault("acc", {}); A.update(e.get("accounts", {}))
+    elif cmd == "ingest":   # engage_wb output -> ONE SQL statement block for execute_sql (stats + Instagram view snapshots for the ML)
+        e = json.load(open(sys.argv[2])); A = b.setdefault("acc", {}); A.update(e.get("accounts", {}))
         S = lambda k, f=lambda a: True: sum(a.get(k, 0) for a in A.values() if f(a))
         tot = S("views"); hist = b.setdefault("history", []); d = time.strftime("%d.%m"); prev = ([h["total"] for h in hist if h["d"] != d] or [tot])[-1]
         hist[:] = ([h for h in hist if h["d"] != d] + [{"d": d, "total": tot}])[-30:]
-        L = lambda p: sum((p.get("last") or {}).values())
-        top = sorted([p for p in b["posts"] if L(p)], key=lambda p: -L(p))[:5]
-        st = {"total": tot, "yt": S("views", lambda a: a["platform"] == "yt"), "ig": S("views", lambda a: a["platform"] == "ig"),
-              "followers": S("followers"), "likes": S("likes"), "comments": S("comments"), "posts": S("posts"), "machinePosts": len(b["posts"]),
-              "today": max(0, tot - prev), "byNiche": {n: S("views", lambda a, n=n: a["niche"] == n) for n in NICHES},
-              "accounts": A, "missing": sorted(set(["yt_main", "yt_gym", "ig_main", "ig_gym", "ig_winterarc"]) - set(e.get("accounts", {}))),
-              "history": hist, "top": [{"id": p["id"], "title": p.get("title", p["format"]), "views": L(p)} for p in top], "updated": time.strftime("%d.%m %H:%M UTC")}
-        json.dump(st, open("stats.json", "w")); print(json.dumps({"total": tot, "missing": st["missing"], "new_comments": len(e.get("comments", []))}))
+        st = {"total": tot, "yt": S("views", lambda a: a["platform"] == "yt"), "ig": S("views", lambda a: a["platform"] == "ig"), "followers": S("followers"),
+              "likes": S("likes"), "comments": S("comments"), "posts": S("posts"), "today": max(0, tot - prev),
+              "byNiche": {n: S("views", lambda a, n=n: a["niche"] == n) for n in NICHES}, "accounts": A,
+              "missing": sorted({"yt_main", "yt_gym", "ig_main", "ig_gym", "ig_winterarc"} - set(e.get("accounts", {}))), "history": hist, "updated": time.strftime("%d.%m %H:%M UTC")}
+        q = lambda s: "'" + str(s).replace("'", "''") + "'"
+        sql = [f"insert into studio_kv(key,value) values ('stats',{q(json.dumps(st))}::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now();"]
+        if e.get("igv"):
+            vals = ",".join(f"({q(k)},{int(v)})" for k, v in e["igv"].items())
+            sql.append("update studio_videos s set data = jsonb_set(s.data,'{vh}', coalesce(s.data->'vh','[]'::jsonb) || jsonb_build_array(jsonb_build_array("
+                       "round((extract(epoch from now()-(s.data->'posted'->>'at')::timestamptz)/3600)::numeric,1),'ig',x.v))) "
+                       f"from (values {vals}) as x(id,v) where s.data->'posted'->>'ig' = x.id and s.data->'posted' ? 'at';")
+        open("ingest.sql", "w").write("\n".join(sql)); print(json.dumps({"total": tot, "missing": st["missing"], "igv": len(e.get("igv", {})), "comments": len(e.get("comments", []))}))
     elif cmd == "report":
         for k, v in sorted(b["arms"].items(), key=lambda kv: -kv[1]["a"] / (kv[1]["a"] + kv[1]["b"])):
             print(f"{k:32s} win {v['a'] - 1} lose {v['b'] - 1}")

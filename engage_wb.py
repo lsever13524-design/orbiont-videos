@@ -1,27 +1,32 @@
-# Workbench cell: latest views for recent posts + new comments. Claude replaces POSTS (brain.py recent) and SEEN (comment ids already in Studio).
-# Also pulls REAL account totals (all videos, not only machine posts): YT channel views/subs/videos, IG followers/media + views/likes/comments of every Reel.
-# Prints {"accounts": {...}, "views": {id: {"yt": n, "ig": n}}, "comments": [{cid, platform, account, post, where, author, text}]}
-import json
+# Workbench cell (DAY run). Claude replaces only __SINCE__ (ISO time of the last run, e.g. "2026-12-03T10:00:00Z").
+# Pulls REAL account totals, per-Reel views of the last 14 days (for the ML), and new comments since SINCE. No lists to pass in.
+import json, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
-POSTS = __POSTS__; SEEN = set(__SEEN__)
-IG = {"main": "orbiontapp", "gym": "gym", "winterarc": "winterarc"}; YT = {"main": "orbiont-main", "gym": "gym"}
-ok = lambda x: x and not str(x).startswith("ERR")
-views, com, acc = {}, [], {}
+SINCE = "__SINCE__"
+IG = {"main": "orbiontapp", "gym": "gym", "winterarc": "winterarc"}; YT = {"main": ("orbiont-main", "UC7EMJqL9STCs05Yt2ofKYlw"), "gym": ("gym", "UCHyFu0hp9EwJfcx_x0Aq6Fw")}
+ME = ("orbiontapp", "orbiont.gym", "orbiont.winterarc")
 g = lambda r: (r or {}).get("data", {}) if isinstance(r, dict) else {}
-for niche, a in YT.items():
+T = lambda s: dt.datetime.fromisoformat(str(s).replace("Z", "+00:00").replace("+0000", "+00:00"))
+since, cut = T(SINCE), dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)
+acc, igv, com = {}, {}, []
+for niche, (a, cid) in YT.items():
     r, e = run_composio_tool("YOUTUBE_GET_CHANNEL_STATISTICS", {"mine": True, "part": "statistics"}, account=a)
     it = g(r).get("items") or g(r).get("channels") or []
-    if e or not it: continue          # quota/error: keep last known numbers instead of writing zeros
-    s = it[0].get("statistics", {})
-    acc["yt_" + niche] = {"platform": "yt", "niche": niche, "views": int(s.get("viewCount", 0)), "followers": int(s.get("subscriberCount", 0)), "posts": int(s.get("videoCount", 0))}
+    if not e and it:
+        s = it[0].get("statistics", {})
+        acc["yt_" + niche] = {"platform": "yt", "niche": niche, "views": int(s.get("viewCount", 0)), "followers": int(s.get("subscriberCount", 0)), "posts": int(s.get("videoCount", 0))}
+    r, e = run_composio_tool("YOUTUBE_LIST_COMMENT_THREADS2", {"part": "snippet", "allThreadsRelatedToChannelId": cid, "maxResults": 50, "textFormat": "plainText", "order": "time"}, account=a)
+    for t in g(r).get("items", []):
+        c = t["snippet"]["topLevelComment"]; s = c["snippet"]
+        if T(s["publishedAt"]) > since and t["snippet"].get("totalReplyCount", 0) == 0:
+            com.append({"cid": c["id"], "platform": "yt", "account": a, "where": "YouTube " + niche, "author": s.get("authorDisplayName", ""), "text": s.get("textDisplay", "")[:300]})
 for niche, a in IG.items():
     r, e = run_composio_tool("INSTAGRAM_GET_USER_INFO", {"ig_user_id": "me", "fields": "followers_count,media_count"}, account=a)
     if e: continue
-    u = g(r)
-    x = {"platform": "ig", "niche": niche, "views": 0, "likes": 0, "comments": 0, "followers": int(u.get("followers_count", 0)), "posts": int(u.get("media_count", 0))}
+    u = g(r); x = {"platform": "ig", "niche": niche, "views": 0, "likes": 0, "comments": 0, "followers": int(u.get("followers_count", 0)), "posts": int(u.get("media_count", 0))}
     items, aft = [], None
-    while True:                       # every post on the account, all pages
-        q = {"ig_user_id": "me", "limit": 100, "fields": "id,like_count,comments_count"}
+    while True:
+        q = {"ig_user_id": "me", "limit": 100, "fields": "id,timestamp,like_count,comments_count"}
         if aft: q["after"] = aft
         m = g(run_composio_tool("INSTAGRAM_GET_IG_USER_MEDIA", q, account=a)[0]); items += m.get("data", [])
         aft = (m.get("paging") or {}).get("cursors", {}).get("after") if (m.get("paging") or {}).get("next") else None
@@ -30,26 +35,15 @@ for niche, a in IG.items():
     def iv(it, a=a):
         r = g(run_composio_tool("INSTAGRAM_GET_IG_MEDIA_INSIGHTS", {"ig_media_id": it["id"], "metric": ["views"]}, account=a)[0])
         return sum(int((mm.get("values") or [{}])[0].get("value", 0)) for mm in r.get("data", []) if mm.get("name") == "views")
-    with ThreadPoolExecutor(10) as ex: x["views"] = sum(ex.map(iv, items))
-    acc["ig_" + niche] = x
-for p in POSTS:
-    v = {"yt": 0, "ig": 0}
-    if ok(p.get("yt")):
-        res, e = run_composio_tool("YOUTUBE_GET_VIDEO_DETAILS_BATCH", {"id": [p["yt"]], "parts": ["statistics"]}, account=YT[p["niche"]])
-        it = (res or {}).get("data", {}).get("items") or (res or {}).get("data", {}).get("videos") or []
-        if it: v["yt"] = int(it[0].get("statistics", {}).get("viewCount", 0))
-        res, e = run_composio_tool("YOUTUBE_LIST_COMMENT_THREADS2", {"part": "snippet", "videoId": p["yt"], "maxResults": 20, "textFormat": "plainText"}, account=YT[p["niche"]])
-        for t in (res or {}).get("data", {}).get("items", []):
-            s = t["snippet"]["topLevelComment"]["snippet"]; cid = t["snippet"]["topLevelComment"]["id"]
-            if cid not in SEEN and t["snippet"].get("totalReplyCount", 0) == 0:
-                com.append({"cid": cid, "platform": "yt", "account": YT[p["niche"]], "post": p["id"], "where": "YouTube " + p["niche"], "author": s.get("authorDisplayName", ""), "text": s.get("textDisplay", "")[:300]})
-    if ok(p.get("ig")):
-        res, e = run_composio_tool("INSTAGRAM_GET_IG_MEDIA_INSIGHTS", {"ig_media_id": p["ig"], "metric": ["views"]}, account=IG[p["niche"]])
-        for m in (res or {}).get("data", {}).get("data", []):
-            if m.get("name") == "views": v["ig"] = int((m.get("values") or [{}])[0].get("value", 0))
-        res, e = run_composio_tool("INSTAGRAM_GET_IG_MEDIA_COMMENTS", {"ig_media_id": p["ig"], "fields": "id,text,username,replies"}, account=IG[p["niche"]])
-        for c in (res or {}).get("data", {}).get("data", []):
-            if c["id"] not in SEEN and not (c.get("replies") or {}).get("data") and c.get("username") not in ("orbiontapp", "orbiont.gym", "orbiont.winterarc"):
-                com.append({"cid": c["id"], "platform": "ig", "account": IG[p["niche"]], "post": p["id"], "where": "Instagram " + p["niche"], "author": c.get("username", ""), "text": c.get("text", "")[:300]})
-    views[p["id"]] = v
-print(json.dumps({"accounts": acc, "views": views, "comments": com}))
+    with ThreadPoolExecutor(10) as ex: vs = list(ex.map(iv, items))
+    x["views"] = sum(vs); acc["ig_" + niche] = x
+    for it, v in zip(items, vs):
+        if T(it["timestamp"]) > cut: igv[it["id"]] = v
+    for it in items:
+        if T(it["timestamp"]) > cut and it.get("comments_count"):
+            r = g(run_composio_tool("INSTAGRAM_GET_IG_MEDIA_COMMENTS", {"ig_media_id": it["id"], "fields": "id,text,username,timestamp,replies"}, account=a)[0])
+            for c in r.get("data", []):
+                if c.get("username") not in ME and not (c.get("replies") or {}).get("data") and T(c["timestamp"]) > since:
+                    com.append({"cid": c["id"], "platform": "ig", "account": a, "where": "Instagram " + niche, "author": c.get("username", ""), "text": c.get("text", "")[:300]})
+open("/tmp/e.json", "w").write(json.dumps({"accounts": acc, "igv": igv, "comments": com}))
+print(json.dumps({"accounts": acc, "igv": igv, "comments": com}))

@@ -1,33 +1,34 @@
 #!/bin/bash
-# Nightly render: brain picks 10 videos (main 4, gym 4, winterarc 2), render them, make previews, push. Prints a short JSON summary.
+# Daily render (GitHub Actions or by hand): ml.py plan wrote tonight.json -> render each, 540p preview into site/p, add to Studio as pending.
 set -e
 cd "$(dirname "$0")"
 python3 -c "import cairo" 2>/dev/null || pip install -q --break-system-packages pycairo >/dev/null 2>&1
-fc-list | grep -qi "comic relief" || echo "WARN: Comic Relief font missing" >&2
-python3 brain.py plan >/dev/null
 mkdir -p v site/p
 D=$(date +%Y%m%d)
-python3 - "$D" <<'EOF'
+python3 - "$D" <<'PY'
 import json, sys, subprocess
-d = sys.argv[1]; out = []
-for s in json.load(open("tonight.json")):
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, "hooklab"); import hooklab as H
+d = sys.argv[1]
+HOOK = {"vs_rating": "Who wins? 👀", "two_types": "Which one are you? 👀", "pov_story": "POV: you finally made a plan 😤",
+        "expectation_reality": "Expectation vs reality 💀", "rank_up": "What rank are you? 🏆"}
+TAGS = {"main": "#shorts #glowup #discipline #animation", "gym": "#shorts #gym #gymtok #glowup #animation", "winterarc": "#winterarc #discipline #lockin #animation"}
+TGT = {"main": "YouTube Orbiont (+ Instagram @orbiontapp if first)", "gym": "YouTube Glow-Up Grid (+ Instagram @orbiont.gym if first)", "winterarc": "Instagram @orbiont.winterarc"}
+def one(s):
     vid = f"{d}_{s['niche']}_{s['format']}_{s['seed']}"
-    r = subprocess.run(["python3", "kit/scripts/moves.py", "random", f"v/{vid}.mp4", "--seed", str(s["seed"]),
-                        "--format", s["format"], "--niche", s["niche"]], capture_output=True, text=True)
-    if r.returncode: print("FAIL", vid, r.stderr[-300:], file=sys.stderr); continue
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"v/{vid}.mp4", "-vf", "scale=540:960", "-c:v", "libx264",
-                    "-preset", "veryfast", "-crf", "30", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
-                    f"site/p/{vid}.mp4"], check=True)
-    hook = {"vs_rating": "Who wins? 👀", "two_types": "Which one are you? 👀", "pov_story": "POV: you finally made a plan 😤",
-            "expectation_reality": "Expectation vs reality 💀", "rank_up": "What rank are you? 🏆"}[s["format"]]
-    tags = {"main": "#shorts #glowup #discipline #animation", "gym": "#shorts #gym #gymtok #glowup #animation",
-            "winterarc": "#winterarc #discipline #lockin #animation"}[s["niche"]]
-    if s["niche"] == "winterarc": hook = hook.replace("POV: you finally made a plan", "POV: your Winter Arc starts today") + " ❄️"
-    out.append(dict(s, id=vid, title=hook, caption=f"{hook}\n{tags}\nPlan yours free: orbiontapp.com"))
-json.dump(out, open("tonight.json", "w"), indent=1)
-print(json.dumps(out))
-EOF
+    cmd = ["python3", "kit/scripts/moves.py", "random", f"v/{vid}.mp4", "--seed", str(s["seed"]), "--format", s["format"], "--niche", s["niche"]]
+    if s.get("hook"): cmd += ["--hook", s["hook"]]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode: print("FAIL", vid, r.stderr[-300:], file=sys.stderr); return None
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"v/{vid}.mp4", "-vf", "scale=540:960", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+                    "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", f"site/p/{vid}.mp4"], check=True)
+    t = s.get("hook") or HOOK[s["format"]]
+    if s["niche"] == "winterarc" and not s.get("hook"): t = t.replace("POV: you finally made a plan", "POV: your Winter Arc starts today") + " ❄️"
+    data = {"batch": int(d), "file": vid + ".mp4", "title": t, "caption": f"{t}\n{TAGS[s['niche']]}\nPlan yours free: orbiontapp.com", "niche": s["niche"],
+            "format": s["format"], "seconds": 30, "targets": TGT[s["niche"]], "hook": s.get("hook"), "hook_pattern": s.get("hook_pattern")}
+    return {"id": vid, "status": "pending", "batch": int(d), "data": data}
+with ThreadPoolExecutor(4) as ex: rows = [r for r in ex.map(one, json.load(open("tonight.json"))) if r]
+H.sb("POST", "studio_videos?on_conflict=id", rows, "resolution=merge-duplicates,return=minimal")
+print(json.dumps({"rendered": len(rows)}))
+PY
 rm -f v/*.wav
-git add v brain.json tonight.json >/dev/null
-git -c user.name=Orbiont -c user.email=noreply@orbiontapp.com commit -qm "Render $D" || true
-git -c push.negotiate=true push -q origin HEAD 2>/dev/null || git push -q origin HEAD

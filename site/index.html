@@ -56,6 +56,23 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
 .big{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 18px}
 .big div{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px}.big b{display:block;font:30px "Archivo Black",sans-serif}
 .bars div{display:flex;gap:8px;align-items:center;margin:6px 0}.bars i{display:block;height:14px;border-radius:7px;background:var(--ink);min-width:2px}
+.hlab{display:block;font:700 15px "Comic Relief",cursive;margin:14px 0 0}
+.hin{width:100%;max-width:520px;font:16px Inter,sans-serif;padding:10px 12px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin:6px 0 4px}
+.hin:focus-visible{outline:3px solid var(--need);outline-offset:2px}
+.hbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 16px}.hbar .btn{padding:0 20px}
+.hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding-bottom:20px}
+.hk{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.hk q{quotes:none;font:19px/1.15 "Archivo Black",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.hk .hrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hk .btn{min-height:38px;font-size:14px;padding:0 12px;border-radius:10px}
+.hk .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.long{color:var(--need);font-weight:600}
+.hk ol{margin:0;padding-left:18px;font-size:13px}.hk ol a{color:var(--ink)}
+.hk .res{font-size:14px;font-weight:600}
+.pill.win{background:var(--ink);color:var(--bg)}
+.chooks{display:flex;flex-direction:column;gap:6px;border-top:2px dashed var(--line);padding-top:8px}
+.chooks button{text-align:left;font:15px/1.2 "Archivo Black",sans-serif;text-transform:uppercase;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chooks button:focus-visible{outline:3px solid var(--need);outline-offset:2px}
 @media(max-width:600px){body{padding-left:12px;padding-right:12px}nav{overflow-x:auto;flex-wrap:nowrap}nav button{flex:none}.grid{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
@@ -67,6 +84,7 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
 <div id="login" hidden style="max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:10px"><h2>Log in</h2><p class="small">Enter your email, then tap the link we send you.</p><input id="em" type="email" autocomplete="email" placeholder="you@email.com" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><button class="btn ok" id="go">Send login link</button><p class="small" id="lmsg"></p></div>
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="review">Review</button>
+  <button role="tab" aria-selected="false" data-tab="hooks">Hooks</button>
   <button role="tab" aria-selected="false" data-tab="numbers">Stats</button>
   <button role="tab" aria-selected="false" data-tab="replies">Replies</button>
   <button role="tab" aria-selected="false" data-tab="accounts">Accounts</button>
@@ -77,6 +95,24 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
   <div class="chips" id="filters"></div>
   <p class="note" id="dbnote" hidden>Approvals can't be saved in this view (you may be signed out). You can still watch the videos.</p>
   <div class="grid" id="grid"><p class="small">Loading videos…</p></div>
+</section>
+
+<section id="tab-hooks" hidden>
+  <h2>Proven hooks</h2>
+  <p class="lead">Each day the Hook Lab on your PC searches YouTube Shorts for viral videos, groups their hooks, and keeps the ones that went viral for at least 3 different channels. It then tests them on your videos and compares views after 48 hours.</p>
+  <p class="small" id="labinfo">Waiting for the first Hook Lab run.</p>
+  <div class="chips" id="labf"></div>
+  <div class="hlist" id="lab"></div>
+  <h2 style="margin-top:20px">Write your own</h2>
+  <p class="lead">Pick a format and a topic, generate, then star the ones you like for your hook bank.</p>
+  <h3 class="hlab">Format</h3><div class="chips" id="hfmt"></div>
+  <h3 class="hlab">Topic</h3><div class="chips" id="htop"></div>
+  <label class="hlab" for="hsub">Subject (optional)</label>
+  <input id="hsub" class="hin" type="text" placeholder="e.g. skincare, cold showers, bench press" autocomplete="off">
+  <div class="hbar"><button class="btn ok" id="hgo">Generate 10 hooks</button><span class="small" id="hmsg"></span></div>
+  <div class="hlist" id="hout"></div>
+  <h2 style="margin-top:28px">Hook bank <span class="small" id="hsync"></span></h2>
+  <div class="hlist" id="hbank"><p class="small">No starred hooks yet.</p></div>
 </section>
 
 <section id="tab-numbers" hidden><div id="nums"><p class="small">No stats yet. They update after each run.</p></div></section>
@@ -160,9 +196,11 @@ function renderGrid(){const list=VIDS.filter(v=>filter==='all'||(v.status||'pend
   ${file?`<video src="p/${file}" controls playsinline preload="metadata"></video>`:''}
   <h3>${esc(v.title)}</h3>
   <div class="meta"><span class="tag">${esc(v.format)}</span><span class="tag">${esc(v.seconds)} s</span><span class="tag s-${st}">${esc(st)}</span></div>
+  ${v.hook?`<span class="small"><b>Hook test:</b> ${esc(v.hook)}</span>`:''}
   <textarea aria-label="Caption" data-cap>${esc(v.caption)}</textarea>
   <div class="row"><button class="btn ok" data-act="approved">Approve</button><button class="btn no" data-act="rejected">Reject</button></div>
-  <button class="btn copy" data-copy>Copy caption</button>
+  <div class="row"><button class="btn copy" data-copy>Copy caption</button><button class="btn copy" data-hookideas>Hook ideas</button></div>
+  <div class="chooks" data-hookbox hidden></div>
   ${v.targets?`<span class="small"><b>Posts to:</b> ${esc(v.targets)}</span>`:''}
   <span class="small">${esc(v.pc||'')}</span></article>`}).join('')}
 
@@ -181,7 +219,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ract
  try{await db.doc('replies/'+c.dataset.rid).update({status:b.dataset.ract,draft:c.querySelector('[data-rtext]').value})}catch(err){c.querySelector('.small').textContent='Could not save'}});
 function render(){renderStats();renderGrid();renderAcc()}
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['review','numbers','replies','accounts','machine'].forEach(n=>$('tab-'+n).hidden=n!==t.dataset.tab);return}
+ const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['review','hooks','numbers','replies','accounts','machine'].forEach(n=>$('tab-'+n).hidden=n!==t.dataset.tab);return}
  const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
  const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;
  if(e.target.closest('[data-copy]')){const txt=card.querySelector('[data-cap]').value;try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied ✓'}catch{e.target.textContent='Select the caption and copy'}return}
@@ -200,6 +238,118 @@ renderAcc();
  db.doc('status/stats').onSnapshot(d=>{ST=d.exists?d.data():null;renderNums()},()=>{});
  db.collection('replies').onSnapshot(q=>{REPS=q.docs.map(d=>({id:d.id,...d.data()}));renderReps()},()=>{});
  db.doc('status/accounts').onSnapshot(d=>{ACC=d.exists?d.data():null;renderAcc()},()=>{});
+ loadBank();loadLab();
 })();
+
+/* ---------- HOOK LAB (written by hooklab.py on the PC into studio_kv "hook_lab") ---------- */
+let LAB=null,LABOV={},labf='use';
+const LST={winner:['win','Winner'],testing:['need','Testing'],proven:['ok','Proven'],candidate:['no','Needs more proof'],loser:['no','Lost the test'],blocked:['no','Blocked']};
+const LFILT={use:['In use',p=>['winner','testing','proven'].includes(p.status)],candidate:['Needs proof',p=>p.status==='candidate'],off:['Lost or blocked',p=>['loser','blocked'].includes(p.status)]};
+async function loadLab(){try{
+ const [a,b]=await Promise.all([SB.from('studio_kv').select('value').eq('key','hook_lab').maybeSingle(),SB.from('studio_kv').select('value').eq('key','hook_lab_overrides').maybeSingle()]);
+ LAB=a.data&&a.data.value;LABOV=(b.data&&b.data.value)||{}}catch{}renderLab()}
+function pct(x){return x==null?'':(x>=1?'+':'')+Math.round((x-1)*100)+'%'}
+function renderLab(){if(!LAB||!(LAB.patterns||[]).length){$('labinfo').textContent='Waiting for the first Hook Lab run on your PC.';$('lab').innerHTML='';$('labf').innerHTML='';return}
+ const P=LAB.patterns;$('labinfo').textContent=`Updated ${new Date(LAB.updated).toLocaleString()}. ${P.filter(LFILT.use[1]).length} hooks in use, ${(LAB.tests||[]).length} tests on your videos.`;
+ $('labf').innerHTML=Object.entries(LFILT).map(([k,[l,f]])=>`<button class="chip${labf===k?' on':''}" data-labf="${k}" aria-pressed="${labf===k}">${l} (${P.filter(f).length})</button>`).join('');
+ const list=P.filter(LFILT[labf][1]);
+ $('lab').innerHTML=list.length?list.map(p=>{const [cls,txt]=LST[p.status]||['no',p.status];const t=p.test||{};const ov=LABOV[p.key];
+  const ex=(p.examples||[]).slice(0,3).map(e=>{const id=/^[\w-]{11}$/.test(e.id||'')?e.id:'';return `<li>${id?`<a href="https://www.youtube.com/shorts/${id}" target="_blank" rel="noopener">${esc(e.title)}</a>`:esc(e.title)} · ${fmt(e.views)} views · ${esc(e.channel)}</li>`}).join('');
+  const res=t.n?`Your videos: ${t.n} tested, views ${pct(t.lift)} vs your usual${t.watch_lift!=null?`, watched ${pct(t.watch_lift)}`:''}${t.waiting?` · ${t.waiting} waiting`:''}`:t.waiting?`${t.waiting} of your videos waiting for 48 h stats`:'Not tested on your videos yet';
+  const btns=p.status==='blocked'?`<button class="btn" data-labov="clear" aria-pressed="false">Unblock</button>`:
+   `${p.status==='candidate'&&!p.auto?`<button class="btn" data-labov="allow" aria-pressed="${ov==='allow'}">Use it anyway</button>`:''}<button class="btn" data-labov="block" aria-pressed="false">Block</button>`;
+  return `<div class="hk" data-lk="${esc(p.key)}"><q>${esc(p.label)}</q>
+  <div class="hrow"><span class="pill ${cls}" style="margin:0">${txt}</span><span class="tag">${esc(p.auto?'opener':p.format.replace('_',' '))}</span></div>
+  <span class="small">Viral for ${fmt(p.channels)} channels · ${fmt(p.videos)} videos · typical ${fmt(p.median_views)} views</span>
+  ${ex?`<ol>${ex}</ol>`:''}<span class="res">${esc(res)}</span>
+  ${p.auto?'<span class="small">Spotted opener. The machine only uses hooks with a rule; tell Claude to add one if you like it.</span>':''}
+  <div class="hrow">${btns}</div></div>`}).join(''):'<p class="small">Nothing here.</p>'}
+async function setOverride(key,val){if(val==='clear')delete LABOV[key];else LABOV[key]=val;
+ const p=(LAB.patterns||[]).find(x=>x.key===key);if(p){if(val==='block')p.status='blocked';else if(val==='allow')p.status='proven';else if(val==='clear')p.status=p.channels>=3?'proven':'candidate'}
+ renderLab();try{const {error}=await SB.from('studio_kv').upsert({key:'hook_lab_overrides',value:LABOV});if(error)throw error;$('labinfo').textContent='Saved. The Hook Lab uses this on its next run.'}
+ catch{$('labinfo').textContent='Could not save. Check that you are logged in.'}}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-labf]');if(f){labf=f.dataset.labf;renderLab();return}
+ const o=e.target.closest('[data-labov]');if(o){setOverride(o.closest('[data-lk]').dataset.lk,o.dataset.labov)}});
+
+/* ---------- HOOK GENERATOR ----------
+   Hooks are built from short templates per format, filled from word pools per topic.
+   Slots: {x} subject, {a}/{b} two contrasting habits, {t} a time span, {g} the goal, {n} a number, {lvl} a "rank" word. */
+const HF={two_types:'2 types',expectation_reality:'Expectation vs reality',pov_story:'POV',vs_rating:'VS / rating',rank_up:'Rank up',motivation:'Motivation'};
+const HT={main:'Glow-up',gym:'Gym',winterarc:'Winter arc'};
+const TPL={
+ two_types:['2 types of people: {x} edition','2 types of people at {clock}','Which type are you?','2 types of people when {trig}','You are one of these 2','{a} vs {b}: which are you?','2 types of people on day {n}','2 types of people doing {x}'],
+ expectation_reality:['{x}: expectation vs reality','Day 1 vs day {n} of {x}','{x} online vs real life','I tried {x} for {t}','{t} of {x}: honest results','What {t} of {x} really does','Expectation vs reality: {g}','{x}: the ad vs reality'],
+ pov_story:['POV: you finally {fin}','POV: day {n} of {x}','POV: you stopped {a}','POV: it is {clock} and you chose {b}','POV: your {g} finally shows','POV: {t} ago you started {x}','POV: you swapped {a} for {b}','POV: your friends notice','POV: you kept going'],
+ vs_rating:['{a} vs {b}','Rating {x} out of 10','{x} vs hype','{x}: worth it or not?','Rating every {cat}, 1 to 10','{x}: overrated?','{x} vs {y}','Honest rating: {x}'],
+ rank_up:['Ranking up in real life','Level 1 to level 10: {x}','What rank is your {g}?','{lvl} to {lvl2}: {x}','From {lvl} to {lvl2} in {t}','Which rank are you stuck at?','Unlock the next rank: {x}','Ranking every {cat}, worst to best'],
+ motivation:['Talent is overrated','Nobody is coming to save you','You are {n} days from a new you','Do it tired','Start before you are ready','Discipline beats motivation','This is your sign to start {x}','The version of you in {t}','Stop waiting for Monday','Small habits, big glow-up']};
+const POOL={
+ main:{x:['skincare','sleep','posture','screen time','morning routines','drinking water','jawline','style','confidence','glowing up'],a:['scrolling at 3am','skipping water','slouching','late-night snacks','doom scrolling','sleeping at 2am'],b:['sleeping by 11','drinking water','daily walks','reading 10 pages','a skincare routine','an early alarm'],g:['glow-up','skin','confidence','discipline','style'],cat:['glow-up habit','morning routine','skincare step','sleep habit'],trig:['the alarm rings','the mirror is honest','summer is close','someone takes a photo']},
+ gym:{x:['leg day','creatine','cardio','pull-ups','protein','bench press','gym selfies','rest days','bulking','cutting'],a:['skipping leg day','ego lifting','skipping warm-ups','only doing curls','waiting for motivation','missing sleep'],b:['showing up','progressive overload','a full warm-up','enough protein','training legs','tracking lifts'],g:['gains','back','abs','strength','gym confidence'],cat:['gym exercise','gym excuse','pre-workout snack','gym type'],trig:['the squat rack is free','someone takes your bench','the pump hits','it is leg day']},
+ winterarc:{x:['the winter arc','cold showers','5am wake-ups','dark mornings','no-sugar December','winter workouts','winter skincare','winter runs'],a:['hibernating','hitting snooze','staying in bed','winter excuses','sugar every night','skipping the gym'],b:['5am wake-ups','cold showers','winter runs','reading at night','training in the dark','a clean December'],g:['winter arc','discipline','glow-up','consistency'],cat:['winter habit','winter excuse','winter arc rule'],trig:['it gets dark at 4pm','the heater is on','it is snowing','January hits']}};
+const COMMON={t:['30 days','90 days','one month','one winter','a year','2 weeks'],n:['1','7','30','60','90','100'],clock:['5am','6am','11pm','2am'],lvl:['Bronze','Silver','Gold','Iron','NPC'],lvl2:['Diamond','Legend','Main character','Champion','Elite'],fin:['started','did it','kept going','showed up','stopped quitting','hit your goal']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const MAXW=7; // words that read comfortably in the first second
+const words=s=>s.trim().split(/\s+/).length;
+function fill(tpl,topic,subj){const P={...COMMON,...POOL[topic]};const used={};
+ const x=subj||pick(P.x);
+ let s=tpl.replace(/\{(\w+)\}/g,(m,k)=>{
+  if(k==='x')return x;
+  if(k==='y'){let y;do{y=pick(P.x)}while(y===x&&P.x.length>1);return y}
+  if(k==='lvl2')return pick(P.lvl2);
+  if(!P[k])return m;used[k]=pick(P[k]);return used[k]});
+ return s.charAt(0).toUpperCase()+s.slice(1)}
+function generate(fmt,topic,subj,count){const out=new Set(),T=TPL[fmt];let tries=0;
+ while(out.size<count&&tries++<400){const h=fill(pick(T),topic,subj);if(words(h)<=MAXW+3)out.add(h)}
+ return [...out].sort((p,q)=>words(p)-words(q))}
+const fmtKey=s=>{s=String(s||'').toLowerCase();return /two|2 ?type/.test(s)?'two_types':/expect|reality/.test(s)?'expectation_reality':/pov|story/.test(s)?'pov_story':/vs|rating|rate/.test(s)?'vs_rating':/rank/.test(s)?'rank_up':'motivation'};
+const topicKey=v=>{const s=[v.id,v.file,v.title,v.targets].join(' ').toLowerCase();return /winter/.test(s)?'winterarc':/gym/.test(s)?'gym':'main'};
+
+/* hook bank: saved in Supabase (studio_kv, key "hooks") so the generator can read it; falls back to this phone */
+let BANK=[],bankRemote=false,hf='two_types',ht='main';
+function localBank(){try{return JSON.parse(localStorage.getItem('hookbank')||'[]')}catch{return[]}}
+function saveLocal(){try{localStorage.setItem('hookbank',JSON.stringify(BANK))}catch{}}
+async function loadBank(){BANK=localBank();
+ try{const {data,error}=await SB.from('studio_kv').select('value').eq('key','hooks').maybeSingle();if(error)throw error;
+  const remote=(data&&data.value&&data.value.saved)||[];const seen=new Set(remote.map(h=>h.text));
+  BANK=[...remote,...BANK.filter(h=>!seen.has(h.text))];bankRemote=true}catch{bankRemote=false}
+ renderBank();renderOut()}
+async function pushBank(){saveLocal();let ok=false;
+ try{const {error}=await SB.from('studio_kv').upsert({key:'hooks',value:{saved:BANK,updated:new Date().toISOString()}});ok=!error}catch{}
+ bankRemote=ok;$('hsync').textContent=ok?'· synced to Studio':'· saved on this phone only (Studio could not be reached)'}
+const inBank=t=>BANK.some(h=>h.text===t);
+async function toggleStar(text,fmt,topic){if(inBank(text))BANK=BANK.filter(h=>h.text!==text);else BANK.unshift({text,format:fmt,topic,at:new Date().toISOString()});renderBank();renderOut();await pushBank()}
+let OUT=[];
+function hookCard(h,fmt,topic,inBankList){const long=words(h)>MAXW;const on=inBank(h);
+ return `<div class="hk" data-h="${esc(h)}" data-hf="${esc(fmt)}" data-ht="${esc(topic)}"><q>${esc(h)}</q>
+ <div class="hrow"><span class="tag">${esc(HF[fmt]||fmt)}</span><span class="tag">${esc(HT[topic]||topic)}</span>${long?'<span class="small long">long for 1 second</span>':''}</div>
+ <div class="hrow"><button class="btn" data-hstar aria-pressed="${on}">${inBankList?'Remove':on?'★ Starred':'☆ Star'}</button><button class="btn" data-hcopy>Copy</button></div></div>`}
+function renderOut(){$('hout').innerHTML=OUT.map(h=>hookCard(h,hf,ht,false)).join('')}
+function renderBank(){$('hbank').innerHTML=BANK.length?BANK.map(h=>hookCard(h.text,h.format,h.topic,true)).join(''):'<p class="small">No starred hooks yet.</p>';
+ $('hsync').textContent=BANK.length?(bankRemote?'· synced to Studio':'· saved on this phone only'):''}
+function renderHookChips(){$('hfmt').innerHTML=Object.entries(HF).map(([k,l])=>`<button class="chip${hf===k?' on':''}" data-hfmt="${k}" aria-pressed="${hf===k}">${l}</button>`).join('');
+ $('htop').innerHTML=Object.entries(HT).map(([k,l])=>`<button class="chip${ht===k?' on':''}" data-htop="${k}" aria-pressed="${ht===k}">${l}</button>`).join('')}
+function runGen(){OUT=generate(hf,ht,$('hsub').value.trim(),10);$('hmsg').textContent=OUT.length?'Tap generate again for fresh ones.':'';renderOut()}
+renderHookChips();
+$('hgo').onclick=runGen;
+$('hsub').addEventListener('keydown',e=>{if(e.key==='Enter')runGen()});
+document.addEventListener('click',async e=>{
+ const fb=e.target.closest('[data-hfmt]');if(fb){hf=fb.dataset.hfmt;renderHookChips();runGen();return}
+ const tb=e.target.closest('[data-htop]');if(tb){ht=tb.dataset.htop;renderHookChips();runGen();return}
+ const hk=e.target.closest('.hk');
+ if(hk&&e.target.closest('[data-hstar]')){await toggleStar(hk.dataset.h,hk.dataset.hf,hk.dataset.ht);return}
+ if(hk&&e.target.closest('[data-hcopy]')){const b=e.target.closest('[data-hcopy]');try{await navigator.clipboard.writeText(hk.dataset.h);b.textContent='Copied ✓'}catch{b.textContent='Copy failed'}return}
+ /* per-video hook ideas on Review cards */
+ const card=e.target.closest('.card[data-id]');if(!card)return;
+ if(e.target.closest('[data-hookideas]')){const v=VIDS.find(x=>x.id===card.dataset.id)||{};const box=card.querySelector('[data-hookbox]');
+  const f=fmtKey(v.format||v.id),t=topicKey(v);const ideas=generate(f,t,'',3);
+  const fromBank=BANK.filter(h=>h.format===f&&h.topic===t).slice(0,2).map(h=>h.text);
+  const all=[...new Set([...fromBank,...ideas])].slice(0,4);
+  box.innerHTML=`<span class="small">Tap one to put it at the top of the caption. Tap Hook ideas again for more.</span>`+all.map(h=>`<button data-usehook="${esc(h)}">${esc(h)}</button>`).join('');box.hidden=false;return}
+ const u=e.target.closest('[data-usehook]');if(u){const ta=card.querySelector('[data-cap]');const prev=card.dataset.hook;let cap=ta.value;
+  if(prev&&cap.startsWith(prev))cap=cap.slice(prev.length).replace(/^\s+/,'');
+  ta.value=u.dataset.usehook+(cap?'\n\n'+cap:'');card.dataset.hook=u.dataset.usehook;
+  if(db){try{await db.doc('videos/'+card.dataset.id).update({caption:ta.value})}catch{}}}
+});
 }</script>
 </body></html>

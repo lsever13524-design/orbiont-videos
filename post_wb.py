@@ -7,7 +7,7 @@ RAW = "https://raw.githubusercontent.com/lsever13524-design/orbiont-videos/main/
 YT = {"main": "orbiont-main", "gym": "gym"}; IG = {"main": "orbiontapp", "gym": "gym", "winterarc": "winterarc"}
 def one(j):
     time.sleep(j.get("n", 0) * random.randint(60, 100) + random.randint(0, 20))   # look human: no two posts at once
-    r = {"id": j["id"], "niche": j["niche"], "format": j.get("format", "vs_rating"), "title": j["title"]}
+    r = {"id": j["id"], "niche": j["niche"], "format": j.get("format", "vs_rating"), "title": j["title"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     p = f"/tmp/{j['id']}.mp4"; open(p, "wb").write(requests.get(RAW + j["id"] + ".mp4", timeout=90).content)
     up, err = upload_local_file(p); up = up.get("data", up) if isinstance(up, dict) else {}
     key = up.get("s3key"); url = requests.head(up.get("s3_url"), allow_redirects=True, timeout=30).url

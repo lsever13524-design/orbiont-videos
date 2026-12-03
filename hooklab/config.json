@@ -1,0 +1,65 @@
+{
+ "supabase_url": "https://guhydijrpxkyclkpbkfr.supabase.co",
+ "my_youtube_channel_ids": [],
+ "youtube_token_file": "youtube_token.json",
+
+ "queries": {
+  "main": ["glow up", "glow up tips", "self improvement", "looksmaxxing", "skincare routine", "sleep routine", "morning routine", "confidence tips"],
+  "gym": ["gym motivation", "gym humor", "gym tips", "gym transformation", "leg day", "gym beginner"],
+  "winterarc": ["winter arc", "winter arc motivation", "discipline motivation"]
+ },
+ "language": "en",
+ "region": "US",
+ "search_days": 30,
+ "short_max_seconds": 180,
+
+ "viral_min_views": 100000,
+ "viral_views_per_sub": 5,
+ "proof_min_channels": 3,
+ "keep_days": 120,
+
+ "explore_share": 0.2,
+ "min_tests": 3,
+ "measure_after_hours": 48,
+ "winner_lift": 1.2,
+ "loser_lift": 0.7,
+ "max_hook_words": 8,
+ "hook_in_caption": true,
+ "hook_as_title": false,
+ "studio_max_patterns": 60,
+
+ "common_words": {
+  "t": ["30 days", "90 days", "one month", "2 weeks", "one winter"],
+  "n": ["1", "7", "30", "60", "90", "100"],
+  "clock": ["5am", "6am", "11pm", "2am"],
+  "lvl": ["Bronze", "Silver", "Iron", "NPC"],
+  "lvl2": ["Diamond", "Legend", "Main character", "Elite"],
+  "fin": ["started", "did it", "kept going", "showed up", "stopped quitting", "hit your goal"]
+ },
+ "topic_words": {
+  "main": {
+   "x": ["skincare", "sleep", "posture", "screen time", "morning routines", "drinking water", "jawline", "style", "confidence", "glowing up"],
+   "a": ["scrolling at 3am", "skipping water", "slouching", "late-night snacks", "doom scrolling", "sleeping at 2am"],
+   "b": ["sleeping by 11", "drinking water", "daily walks", "reading 10 pages", "a skincare routine", "an early alarm"],
+   "g": ["glow-up", "skin", "confidence", "discipline", "style"],
+   "cat": ["glow-up habit", "morning habit", "skincare step", "sleep habit"],
+   "trig": ["the alarm rings", "the mirror is honest", "summer is close", "someone takes a photo"]
+  },
+  "gym": {
+   "x": ["leg day", "creatine", "cardio", "pull-ups", "protein", "bench press", "gym selfies", "rest days", "bulking", "cutting"],
+   "a": ["skipping leg day", "ego lifting", "skipping warm-ups", "only doing curls", "waiting for motivation", "missing sleep"],
+   "b": ["showing up", "progressive overload", "a full warm-up", "enough protein", "training legs", "tracking lifts"],
+   "g": ["gains", "back", "abs", "strength", "gym confidence"],
+   "cat": ["gym exercise", "gym excuse", "gym habit", "gym mistake"],
+   "trig": ["the squat rack is free", "someone takes your bench", "the pump hits", "it is leg day"]
+  },
+  "winterarc": {
+   "x": ["the winter arc", "cold showers", "5am wake-ups", "dark mornings", "no-sugar December", "winter workouts", "winter skincare", "winter runs"],
+   "a": ["hibernating", "hitting snooze", "staying in bed", "winter excuses", "sugar every night", "skipping the gym"],
+   "b": ["5am wake-ups", "cold showers", "winter runs", "reading at night", "training in the dark", "a clean December"],
+   "g": ["winter arc", "discipline", "glow-up", "consistency"],
+   "cat": ["winter habit", "winter excuse", "winter arc rule"],
+   "trig": ["it gets dark at 4pm", "the heater is on", "it is snowing", "January hits"]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+name: daily
+# Runs the ML + Hook Lab + rendering for free on GitHub (no Claude tokens). Claude's runs only post, reply and read Instagram stats.
+on:
+  schedule: [{cron: "17 7 * * *"}, {cron: "47 16 * * *"}]   # 07:17 UTC: full run. 16:47 UTC: measure only.
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2-dev >/dev/null && pip install -q pycairo
+          mkdir -p ~/.fonts && cp kit/fonts/*.ttf ~/.fonts/ && fc-cache -f
+      - if: env.SUPABASE_SERVICE_KEY == ''
+        run: echo '::warning::Add SUPABASE_SERVICE_KEY and YOUTUBE_API_KEY in repo Settings > Secrets > Actions'
+      - if: env.SUPABASE_SERVICE_KEY != ''
+        run: python ml.py measure
+      - name: full run (morning)
+        if: env.SUPABASE_SERVICE_KEY != '' && github.event.schedule != '47 16 * * *'
+        run: |
+          python hooklab/hooklab.py hunt || echo "hook hunt failed, continuing"
+          python ml.py plan
+          bash daily.sh
+      - run: |
+          git add -A v site/p hooklab/hooklab_data.json tonight.json || true
+          git -c user.name=Orbiont -c user.email=noreply@orbiontapp.com commit -qm "auto $(date +%F)" && git push -q || echo "nothing to commit"

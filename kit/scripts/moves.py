@@ -487,6 +487,15 @@ def fmt_rank_up(seed):
 FORMATS = {"vs_rating": fmt_vs_rating, "two_types": fmt_two_types, "pov_story": fmt_pov_story,
            "expectation_reality": fmt_expectation_reality, "rank_up": fmt_rank_up}
 
+HOOK = None   # set by --hook: replaces the first title card with the Hook Lab hook
+_orig_title = Reel.txt_title
+def _hook_title(self, lines):
+    if HOOK and not getattr(self, "_hooked", False):
+        self._hooked = True; w = HOOK.upper().split(); k = max(1, -(-len(w) // 3))
+        lines = [" ".join(w[i:i + k]) for i in range(0, len(w), k)][:3]
+    return _orig_title(self, lines)
+Reel.txt_title = _hook_title
+
 def make_random(seed, fmt=None, niche="main"):
     global NICHE
     NICHE = niche; rng = random.Random(seed); fmt = fmt or rng.choice(sorted(FORMATS)); return fmt, FORMATS[fmt](seed)
@@ -527,6 +536,7 @@ if __name__ == "__main__":
     if "--seed" in a: i = a.index("--seed"); seed = int(a[i + 1]); del a[i:i + 2]
     if "--format" in a: i = a.index("--format"); fmt = a[i + 1]; del a[i:i + 2]
     niche = "main"
+    if "--hook" in a: i = a.index("--hook"); HOOK = a[i + 1]; del a[i:i + 2]
     if "--niche" in a: i = a.index("--niche"); niche = a[i + 1]; del a[i:i + 2]
     if a[0] == "preview": print(preview(a[1]))
     elif a[0] == "list":
