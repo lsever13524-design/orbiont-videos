@@ -496,9 +496,15 @@ def _hook_title(self, lines):
     return _orig_title(self, lines)
 Reel.txt_title = _hook_title
 
+MAX_SECONDS = 26   # Shorts/Reels keep viewers best at ~15-25 s
+
 def make_random(seed, fmt=None, niche="main"):
     global NICHE
-    NICHE = niche; rng = random.Random(seed); fmt = fmt or rng.choice(sorted(FORMATS)); return fmt, FORMATS[fmt](seed)
+    NICHE = niche; rng = random.Random(seed); fmt = fmt or rng.choice(sorted(FORMATS))
+    gen.TEMPO_OVERRIDE = None; r = FORMATS[fmt](seed); tot = sum(d for _, d in r.shots)
+    if tot > MAX_SECONDS:   # too long for Shorts: same video, cut faster (never faster than the original 1.0 pace)
+        gen.TEMPO_OVERRIDE = max(1.0, r.tempo * MAX_SECONDS / tot); r = FORMATS[fmt](seed); gen.TEMPO_OVERRIDE = None
+    return fmt, r
 
 def preview(out):
     """one labelled clip per move, for checking the library"""
@@ -536,7 +542,7 @@ if __name__ == "__main__":
     if "--seed" in a: i = a.index("--seed"); seed = int(a[i + 1]); del a[i:i + 2]
     if "--format" in a: i = a.index("--format"); fmt = a[i + 1]; del a[i:i + 2]
     niche = "main"
-    if "--hook" in a: i = a.index("--hook"); HOOK = a[i + 1]; del a[i:i + 2]
+    if "--hook" in a: i = a.index("--hook"); HOOK = a[i + 1]; gen.HOOK_LINE = HOOK.upper(); del a[i:i + 2]
     if "--niche" in a: i = a.index("--niche"); niche = a[i + 1]; del a[i:i + 2]
     if a[0] == "preview": print(preview(a[1]))
     elif a[0] == "list":

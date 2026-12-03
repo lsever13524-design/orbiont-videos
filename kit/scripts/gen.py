@@ -77,16 +77,24 @@ def hand(c, text, cy, size, col=INK, seed=0, t=0.0):
         c.set_source_rgb(*col); c.fill(); c.restore(); x += widths[i]
     c.restore()
 
+HOOK_LINE = None        # set by moves.py --hook for formats with their own title (vs_rating)
+TEMPO_OVERRIDE = None   # set by moves.make_random to fit a video into MAX_SECONDS
+
 def score_val(v):
     a, b = v.split("/"); return float(a) / float(b)
 
-def score(c, label, val, t_changed, t, cy=200):
-    hand(c, label, cy, 100, seed=1, t=t)
+def score(c, label, val, t_changed, t, cy=95):
+    """score block in the top band (above the heads): label, then the value on a white sticker so it never sits on a face"""
+    hand(c, label, cy, 84, seed=1, t=t)
     c.save()
     s = 0.6 + 0.4 * pop(t_changed, 0.25) if 0 <= t_changed < 1 else 1
-    c.translate(W / 2, cy + 150); c.scale(s, s); c.translate(-W / 2, -(cy + 150))
+    vy = cy + 120; c.translate(W / 2, vy); c.scale(s, s); c.translate(-W / 2, -vy)
+    bw, bh = 330, 150; c.new_path(); r_ = 36; x0, y0 = W / 2 - bw / 2, vy - bh / 2
+    c.arc(x0 + bw - r_, y0 + r_, r_, -1.5708, 0); c.arc(x0 + bw - r_, y0 + bh - r_, r_, 0, 1.5708)
+    c.arc(x0 + r_, y0 + bh - r_, r_, 1.5708, 3.1416); c.arc(x0 + r_, y0 + r_, r_, 3.1416, 4.7124); c.close_path()
+    c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
     f = score_val(val); col = (0.85, 0.15, 0.15) if f < 0.4 else (0.10, 0.60, 0.22) if f > 1 else INK
-    hand(c, val, cy + 205, 170, col, seed=2, t=t); c.restore()
+    hand(c, val, vy + 45, 130, col, seed=2, t=t); c.restore()
 
 def word(c, text, cx, cy, size, t, rot=0.0):
     if t < 0: return
@@ -141,7 +149,7 @@ class Video:
         self.r = recipe; self.seed = seed if seed is not None else recipe.get("seed", 1)
         self.rng = random.Random(self.seed); self.shots = []; self.sfx = []; self.label = recipe.get("label", "ATTRACTION")
         self.val = None; self.val_t = -9.0           # current score and the global time it last changed
-        self.tempo = recipe.get("tempo", 1.25)          # >1 = slower (1.0 = the original fast cut)
+        self.tempo = TEMPO_OVERRIDE or recipe.get("tempo", 1.12)          # >1 = slower (1.0 = the original fast cut)
 
     def d(self, base):                                    # +-10% shot length per seed
         return round(base * self.rng.uniform(0.9, 1.1), 2)
@@ -178,6 +186,10 @@ class Video:
                     c.save()
                     if t - i * 0.45 < 0.15: shake(c, t, 14)
                     word(c, w_, W / 2, y, 230, t - i * 0.45, rot=rots[i]); c.restore()
+            if HOOK_LINE:   # Hook Lab hook as the opening line above the title, 2 lines so it stays big
+                w = HOOK_LINE.split(); h = (len(w) + 1) // 2
+                for j, ln in enumerate([" ".join(w[:h]), " ".join(w[h:])]):
+                    if ln: hand(c, ln, 260 + j * 115, 100, t=t)
         self.add(dur, s, [("thud", i * 0.45) for i in range(len(lines))])
 
     def enter(self, k, who):
@@ -360,14 +372,14 @@ class Video:
             if t > 0.8: word(c, "!!", 290, 760, 150, t - 0.8, rot=-0.1)
         self.add(dw, jw, [("whoosh", 0.0, {"d": 0.4}), ("boing", 0.8)], score_steps=[])
         # reveal: score climbs past 10
-        ladder = P.get("ladder", ["6/10", "9/10", "10/10"]) + [P["final"]]; ts = [0.35, 0.6, 0.85, 1.1]
+        ladder = P.get("ladder", ["6/10", "9/10", "10/10"]) + [P["final"]]; ts = [0.0, 0.3, 0.55, 0.85]   # starts at once: no stale low score on the reveal
         dur = 2.0; bx = 540 + self.rng.uniform(-50, 50)
         def rv(c, t):
             burst_bg(c, t, bx, 760); c.save()
-            if t < 0.25 or 1.1 < t < 1.3: shake(c, t, 20)
+            if t < 0.25 or 0.85 < t < 1.05: shake(c, t, 20)
             push(c, t, dur, 1.12, 1.0, 540, 900); big(c, P["reveal"], 540, 450, 1700, t, "rv"); c.restore()
             sparkles(c, t, 540, 800, 420, 10, 64); flash(c, t, 0.15)
-        self.add(dur, rv, [("boing", 0.0), ("sparkle", 0.0)] + [("ding", a, {"pitch": 1 + 0.17 * i}) for i, a in enumerate(ts)] + [("thud", 1.1)],
+        self.add(dur, rv, [("boing", 0.0), ("sparkle", 0.0)] + [("ding", a, {"pitch": 1 + 0.17 * i}) for i, a in enumerate(ts)] + [("thud", 0.85)],
                  score_steps=list(zip(ts, ladder)))
         self.judge(10, "love")
         if girl:                                                             # she runs over and hugs him
@@ -466,10 +478,10 @@ def random_recipe(seed, niche="main"):
         a = r.randint(6, 9) if good else r.randint(2, 4); b = min(10, a + r.randint(0, 2)) if good else max(1, a - r.randint(1, 2))
         c = {"tag": name, "enter": base["enter"], "pose": base["pose"], "hit": base["hit"], "scores": [f"{a}/10", f"{b}/10"],
              "judge": ("wow" if b >= 8 else "meh") if good else "meh"}
-        if base.get("fail") and r.random() < 0.7: c["fail"] = dict(base["fail"], score=f"{r.randint(2, 4)}/10")
+        if base.get("fail") and r.random() < 0.35: c["fail"] = dict(base["fail"], score=f"{r.randint(2, 4)}/10")
         contestants.append(c)
     days = [r.randint(a, b) for a, b in ((3, 14), (20, 60), (75, 150), (170, 280))]
-    mont = [["skinny_lockin*", "DAY 1"], ["FALL", "DAY 2"]] + [[p, f"DAY {d}"] for p, d in zip(r.sample(PLAN_MONTAGE, 3), days[1:])]
+    mont = [["skinny_lockin*", "DAY 1"], ["FALL", "DAY 2"]] + [[p, f"DAY {d}"] for p, d in zip(r.sample(PLAN_MONTAGE, 2), days[1:])]   # 4 days: shorter video
     fin = r.choice(["11/10", "12/10", "100/10"])
     if niche == "winterarc": fin_day = "DAY 90"
     return {"title": [picks[0], f"vs {picks[1]}", "vs A PLAN"], "label": "WINTER ARC" if niche == "winterarc" else r.choice(LABELS), "seed": seed, "judge": judge,
@@ -477,7 +489,7 @@ def random_recipe(seed, niche="main"):
             "plan": {"tag": "A PLAN", "pose": r.choice(["skinny_blank", "sk_hips", "skinny_proud"]), "score": f"{r.randint(1, 3)}/10",
                      "mock": "jk_laughpoint", "lockin": "skf_lockin", "montage": mont,
                      "final_day": "DAY 90" if niche == "winterarc" else f"DAY {r.choice([180, 365, 400])}", "reveal": "jacked_flex", "hero": r.choice(["jk_lowcross", "jk_backflex"]),
-                     "final": fin, "losers": r.sample(["jk_headgrab", "jk_knees", "jacked_reaction"], 2)},
+                     "final": fin, "losers": r.sample(["jk_headgrab", "jk_knees", "jacked_reaction"], 1)},
             "end": {"lines": r.choice(ENDS), "pose": r.choice(["sk_point", "sk_hips", "sk_jump"])}}
 
 def render_recipe(path, out, stills=None, seed=None):
