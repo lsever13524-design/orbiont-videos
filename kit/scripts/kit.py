@@ -205,7 +205,7 @@ def render(scenes, out, bg=PINK, stills=None):
         return
     tmp = out + ".part.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", tmp],
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", tmp],
                          stdin=subprocess.PIPE)
     for f in range(int(round(acc * FPS))):
         s = frame(f / FPS); s.flush(); p.stdin.write(bytes(s.get_data()))
