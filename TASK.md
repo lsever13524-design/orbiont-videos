@@ -7,7 +7,7 @@ Composio session id: cold. Never post one video to two IG accounts or two YT cha
 1. `git clone --depth 1 https://github.com/lsever13524-design/orbiont-videos /home/claude/ov` (add_repo push access first if needed).
 2. POST: `select id,data from studio_videos where status='approved' order by decided_at`. Per niche (data.niche or main) take main 2, gym 2, winterarc 1.
    Job {id, niche, title, caption, format, n: index within niche (0/1), yt: niche in (main,gym) and not data.posted.yt, ig: first job of niche and not data.posted.ig}.
-   Send post_wb.py with __JOBS__ replaced. Per result: data.posted = old posted + successful {yt, ig} + at (keep the first at).
+   Send post_wb.py with __JOBS__ replaced. Per result: data.posted = old posted + successful {yt, ig, fb} + at (fb = Facebook Page Reel, main niche only, posted with the IG slot) (keep the first at).
    status='posted' unless something failed (then keep 'approved'; quotaExceeded on YT → skip YT for the rest of the run).
 2b. DAY RUN ONLY — CAROUSELS: `select id,data from studio_videos where status='approved' and data->>'kind'='carousel' order by decided_at`, max 1 per niche.
    Jobs {id, niche, title, caption, kind:"carousel", slides: data.slides, n: 0, yt:false, ig:true} → same post_wb.py cell (can share the cell with step 2 jobs).

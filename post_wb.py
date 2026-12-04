@@ -5,6 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 JOBS = __JOBS__
 RAW = "https://raw.githubusercontent.com/lsever13524-design/orbiont-videos/main/v/"
 YT = {"main": "orbiont-main", "gym": "gym"}; IG = {"main": "orbiontapp", "gym": "gym", "winterarc": "winterarc"}
+FB_PAGE = "1434740286393091"   # Facebook Page "Orbiont"
+
 def one(j):
     time.sleep(j.get("n", 0) * random.randint(60, 100) + random.randint(0, 20))   # look human: no two posts at once
     r = {"id": j["id"], "niche": j["niche"], "format": j.get("format", "vs_rating"), "title": j["title"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -26,6 +28,10 @@ def one(j):
         res, e = run_composio_tool("YOUTUBE_MULTIPART_UPLOAD_VIDEO", {"title": j["title"][:90] + " #shorts", "description": j["caption"].replace("orbiontapp.com", link),
             "categoryId": "22", "privacyStatus": "public", "videoFile": {"name": j["id"] + ".mp4", "mimetype": "video/mp4", "s3key": key}}, account=YT[j["niche"]])
         r["yt"] = ((res or {}).get("data", {}).get("video") or {}).get("id") or ("ERR " + str(e)[:120])
+    if j["niche"] == "main" and j.get("fb", j.get("ig", True)):   # Facebook Page "Orbiont": main videos, same slot as the Instagram post
+        res, e = run_composio_tool("FACEBOOK_PUBLISH_PAGE_REEL", {"page_id": FB_PAGE, "video": {"name": j["id"] + ".mp4", "mimetype": "video/mp4", "s3key": key},
+            "description": j["caption"].replace("#shorts ", "").replace("orbiontapp.com", "orbiontapp.com/?utm_source=facebook&utm_campaign=main"), "video_state": "PUBLISHED"})
+        r["fb"] = ((res or {}).get("data") or {}).get("video_id") or ("ERR " + str(e)[:120])
     if not j.get("ig", True): return r
     res, e = run_composio_tool("INSTAGRAM_POST_IG_USER_MEDIA", {"ig_user_id": "me", "media_type": "REELS", "video_url": url,
         "caption": j["caption"].replace("#shorts ", "").replace("orbiontapp.com", "link in bio"), "share_to_feed": True}, account=IG[j["niche"]])
