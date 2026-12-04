@@ -329,16 +329,24 @@ class Reel(Video):
 
     # ============================================================ TEXT / STRUCTURE
     @move("text", "title words slam in one by one")
-    def txt_title(self, lines):
-        dur = 0.45 * len(lines) + 0.25; rots = [self.rng.uniform(-0.07, 0.07) for _ in lines]
-        ys = [960 + (i - (len(lines) - 1) / 2) * 300 for i in range(len(lines))]
+    def txt_title(self, lines, act=None):
+        """title words slam in at the top while the skeleton guy is already moving below (no static first frame)"""
+        import rig
+        act = act or self.rng.choice(["shrug", "facepalm", "point", "laugh", "hips"])
+        face = {"laugh": "laugh", "point": "smug", "facepalm": "sad", "hips": "smug"}.get(act, "neutral")
+        dur = 0.32 * len(lines) + 0.7; rots = [self.rng.uniform(-0.06, 0.06) for _ in lines]
+        ys = [330 + i * 210 for i in range(len(lines))]
         def s(c, t):
+            pose = rig.lerp_pose({}, rig.POSES.get(act, {}), rig.ease(t / 0.25))
+            if act == "laugh": pose["bob"] -= abs(math.sin(t * 15)) * 14
+            if act == "point": pose["r_sh"] += math.sin(min(1, t * 3) * math.pi) * 6
+            rig.draw_real(c, 540, 1840, 1050, pose, face, t, talk=(act == "laugh"))
             for i, (w_, y) in enumerate(zip(lines, ys)):
-                if t >= i * 0.45:
+                if t >= i * 0.32:
                     c.save()
-                    if t - i * 0.45 < 0.15: shake(c, t, 14)
-                    word(c, w_, W / 2, y, 200, t - i * 0.45, rot=rots[i]); c.restore()
-        self.add(dur, s, [("thud", i * 0.45) for i in range(len(lines))], self.ns())
+                    if t - i * 0.32 < 0.12: shake(c, t, 12)
+                    word(c, w_, W / 2, y, 170, t - i * 0.32, rot=rots[i]); c.restore()
+        self.add(dur, s, [("thud", i * 0.32) for i in range(len(lines))], self.ns())
 
     @move("text", "white flash card with big text (DAY 365, ONE YEAR LATER...)")
     def txt_card(self, text, dur=0.5, bg=(1, 1, 1)):
@@ -534,6 +542,26 @@ WHEN = {"main": [("when someone says \"start monday\"", "facepalm"), ("when the 
         "winterarc": [("5am. -10 degrees. day 1.", "sad"), ("winter arc day 1", "flex"), ("\"it's just a phase\"", "laugh"), ("friends go out. you lock in.", "shrug"),
                       ("winter arc day 90", "cheer"), ("\"new year new me\" people", "facepalm"), ("when spring comes", "hips")]}
 
+STORY = {"main": (["POV: YOU SAID", "\"START MONDAY\"", "AGAIN"], "skinny_proud", ["SAME GUY.", "DIFFERENT PLAN."]),
+         "gym": (["HE SKIPPED", "LEG DAY", "FOR 2 YEARS"], "jacked_flex", ["LEG DAY", "SENDS ITS REGARDS."]),
+         "winterarc": (["HIS WINTER ARC", "STARTED AT", "5 AM"], "jacked_shades", ["SEE YOU", "IN SPRING."])}
+
+def fmt_story(seed):
+    """mini story with a real arc: problem -> struggle -> rock bottom -> one decision -> progress -> payoff -> loop line"""
+    r = Reel({}, seed); rng = r.rng; title, payoff, end = STORY.get(NICHE, STORY["main"])
+    r.txt_title(title, act="facepalm")                                          # hook: action from frame 0
+    r.com_alarm(rng.choice(["6:00 AM", "5:30 AM", "7:00 AM"]))                  # problem
+    if rng.random() < 0.5: r.com_scroll("5 HOURS LATER")
+    else: r.com_snack()
+    r.rig_act("sad", label=rng.choice(["ROCK BOTTOM:", "11 PM. NOTHING DONE.", "ANOTHER WASTED DAY."]))  # low point
+    r.rig_act("point", label=rng.choice(["OKAY. ONE PLAN.", "ONE SMALL MOVE A DAY.", "NO MORE MONDAYS."]))  # decision
+    r.txt_montage("skinny_lockin*", "DAY 1", 0.7, first=True)                    # progress
+    r.txt_montage(rng.choice(["skinny_dumbbell", "skinny_desk_night", "sk_run"]), "DAY 30", 0.6)
+    r.txt_montage(rng.choice(["jacked_curl", "jacked_bar", "jk_run"]), "DAY 90", 0.6)
+    r.txt_burst(payoff, 1.5)                                                    # payoff
+    r.rig_act("cheer", dur=1.0)
+    _orig_end(r, end, "sk_hips"); return r
+
 def fmt_when_rig(seed):
     """full-screen reaction compilation, the skeleton guy is the star: caption on top, he acts it out"""
     r = Reel({}, seed); rng = r.rng
@@ -542,7 +570,7 @@ def fmt_when_rig(seed):
     for i, (txt, act) in enumerate(picks): r.rig_act(act, label=txt.upper(), enter=(i == 0), dur=1.5)
     _orig_end(r, ends(rng), "sk_hips"); return r
 
-FORMATS = {"when_rig": fmt_when_rig, "vs_rating": fmt_vs_rating, "two_types": fmt_two_types, "pov_story": fmt_pov_story,
+FORMATS = {"story": fmt_story, "when_rig": fmt_when_rig, "vs_rating": fmt_vs_rating, "two_types": fmt_two_types, "pov_story": fmt_pov_story,
            "expectation_reality": fmt_expectation_reality, "rank_up": fmt_rank_up}
 
 _orig_end = Reel.end_card
@@ -554,11 +582,11 @@ Reel.end_card = _end_with_rig
 
 HOOK = None   # set by --hook: replaces the first title card with the Hook Lab hook
 _orig_title = Reel.txt_title
-def _hook_title(self, lines):
+def _hook_title(self, lines, act=None):
     if HOOK and not getattr(self, "_hooked", False):
         self._hooked = True; w = HOOK.upper().split(); k = max(1, -(-len(w) // 3))
         lines = [" ".join(w[i:i + k]) for i in range(0, len(w), k)][:3]
-    return _orig_title(self, lines)
+    return _orig_title(self, lines, act=act)
 Reel.txt_title = _hook_title
 
 MAX_SECONDS = 26   # Shorts/Reels keep viewers best at ~15-25 s

@@ -10,7 +10,7 @@ import json, sys, subprocess
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, "hooklab"); import hooklab as H
 d = sys.argv[1]
-HOOK = {"when_rig": "Which one is you? 😂", "vs_rating": "Who wins? 👀", "two_types": "Which one are you? 👀", "pov_story": "POV: you finally made a plan 😤",
+HOOK = {"story": "Wait for the ending 😳", "when_rig": "Which one is you? 😂", "vs_rating": "Who wins? 👀", "two_types": "Which one are you? 👀", "pov_story": "POV: you finally made a plan 😤",
         "expectation_reality": "Expectation vs reality 💀", "rank_up": "What rank are you? 🏆"}
 TAGS = {"main": "#shorts #glowup #discipline #animation", "gym": "#shorts #gym #gymtok #glowup #animation", "winterarc": "#winterarc #discipline #lockin #animation"}
 TGT = {"main": "YouTube Orbiont (+ Instagram @orbiontapp if first)", "gym": "YouTube Glow-Up Grid (+ Instagram @orbiont.gym if first)", "winterarc": "Instagram @orbiont.winterarc"}

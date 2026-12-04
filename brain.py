@@ -11,7 +11,7 @@ Arms = niche|format. A post "wins" if its views beat the median of scored posts 
 import json, random, sys, time, statistics, os
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brain.json")
 NICHES = ["main", "gym", "winterarc"]
-FORMATS = ["vs_rating", "two_types", "pov_story", "expectation_reality", "rank_up", "when_rig"]
+FORMATS = ["vs_rating", "two_types", "pov_story", "expectation_reality", "rank_up", "when_rig", "story"]
 
 def load():
     if os.path.exists(F): return json.load(open(F))
