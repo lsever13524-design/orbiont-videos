@@ -28,6 +28,16 @@ def one(s):
             "format": s["format"], "seconds": 30, "targets": TGT[s["niche"]], "hook": s.get("hook"), "hook_pattern": s.get("hook_pattern")}
     return {"id": vid, "status": "pending", "batch": int(d), "data": data}
 with ThreadPoolExecutor(4) as ex: rows = [r for r in ex.map(one, json.load(open("tonight.json"))) if r]
+# + 1 Instagram carousel per account per day (slides are JPEGs served by the Studio site, Instagram pulls them from there)
+import random as _r
+sys.path.insert(0, "kit/scripts"); import carousel
+IGT = {"main": "Instagram @orbiontapp (carousel)", "gym": "Instagram @orbiont.gym (carousel)", "winterarc": "Instagram @orbiont.winterarc (carousel)"}
+for niche in ("main", "gym", "winterarc"):
+    sd = _r.randrange(10000, 99999); cid = f"{d}_{niche}_carousel_{sd}"
+    try: info = carousel.render(f"site/c/{cid}", sd, niche)
+    except Exception as e: print("carousel FAIL", niche, e, file=sys.stderr); continue
+    rows.append({"id": cid, "status": "pending", "batch": int(d), "data": {"kind": "carousel", "slides": info["slides"], "file": f"c/{cid}/1.jpg",
+                 "title": info["title"], "caption": info["caption"], "niche": niche, "format": "carousel_" + info["kind"], "targets": IGT[niche]}})
 H.sb("POST", "studio_videos?on_conflict=id", rows, "resolution=merge-duplicates,return=minimal")
 print(json.dumps({"rendered": len(rows)}))
 PY

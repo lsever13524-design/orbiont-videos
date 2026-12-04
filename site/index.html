@@ -93,6 +93,7 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
  .hlist,.big{grid-template-columns:1fr 1fr}
 }
 #inst[hidden],#instgo[hidden]{display:none!important}
+.car{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px}.car img{flex:0 0 86%;width:86%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center;border-radius:12px;border:3px solid var(--line)}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -215,7 +216,8 @@ function renderGrid(){const list=VIDS.filter(v=>filter==='all'||(v.status||'pend
  if(!list.length){$('grid').innerHTML='<p class="small">Nothing in this list.</p>';return}
  $('grid').innerHTML=list.map(v=>{const st=v.status||'pending';const file=/^[\w-]+\.mp4$/.test(v.file||'')?v.file:'';
   return `<article class="card ${st}" data-id="${esc(v.id)}">
-  ${file?`<video src="p/${file}" controls playsinline preload="metadata"></video>`:''}
+  ${v.kind==='carousel'?`<div class="car">${Array.from({length:Math.min(10,v.slides||7)},(_,i)=>`<img loading="lazy" src="c/${encodeURIComponent(v.id)}/${i+1}.jpg" alt="slide ${i+1}">`).join('')}</div><span class="small">Carousel · ${v.slides||7} slides · swipe</span>`
+   :file?`<video src="p/${file}" controls playsinline preload="metadata"></video>`:''}
   <h3>${esc(v.title)}</h3>
   <div class="meta"><span class="tag">${esc(v.format)}</span><span class="tag">${esc(v.seconds)} s</span><span class="tag s-${st}">${esc(st)}</span></div>
   ${v.hook?`<span class="small"><b>Hook test:</b> ${esc(v.hook)}</span>`:''}

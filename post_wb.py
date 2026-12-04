@@ -8,6 +8,16 @@ YT = {"main": "orbiont-main", "gym": "gym"}; IG = {"main": "orbiontapp", "gym": 
 def one(j):
     time.sleep(j.get("n", 0) * random.randint(60, 100) + random.randint(0, 20))   # look human: no two posts at once
     r = {"id": j["id"], "niche": j["niche"], "format": j.get("format", "vs_rating"), "title": j["title"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if j.get("kind") == "carousel":   # Instagram carousel: slides are public JPEGs on the Studio site
+        urls = [f"https://orbiont-videos.pages.dev/c/{j['id']}/{i}.jpg" for i in range(1, int(j.get("slides", 7)) + 1)]
+        res, e = run_composio_tool("INSTAGRAM_CREATE_CAROUSEL_CONTAINER", {"ig_user_id": "me", "child_image_urls": urls,
+            "caption": j["caption"].replace("orbiontapp.com", "link in bio")}, account=IG[j["niche"]])
+        d = (res or {}).get("data", {}); cid = d.get("id") or d.get("creation_id") or (d.get("data") or {}).get("id")
+        if cid and not j.get("dry"):
+            res, e = run_composio_tool("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH", {"ig_user_id": "me", "creation_id": cid, "max_wait_seconds": 60}, account=IG[j["niche"]])
+            r["ig"] = (res or {}).get("data", {}).get("id") or ("ERR " + str(e)[:120])
+        else: r["ig"] = ("DRY container " + str(cid)) if cid else "ERR " + str(e)[:160]
+        return r
     p = f"/tmp/{j['id']}.mp4"; open(p, "wb").write(requests.get(RAW + j["id"] + ".mp4", timeout=90).content)
     up, err = upload_local_file(p); up = up.get("data", up) if isinstance(up, dict) else {}
     key = up.get("s3key"); url = requests.head(up.get("s3_url"), allow_redirects=True, timeout=30).url
