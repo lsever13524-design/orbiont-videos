@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect TikTok</title>
+<style>body{font:17px system-ui,sans-serif;max-width:460px;margin:40px auto;padding:0 18px;color:#111;background:#fff8ec}a.b{display:block;text-align:center;background:#111;color:#fff;padding:18px;border-radius:16px;text-decoration:none;font-weight:700;margin:22px 0}p{line-height:1.45}</style></head>
+<body><h1>Connect TikTok</h1>
+<p>Log in with the TikTok account the machine should send videos to (for now <b>orbiontapp</b>, it is the test user of the app).</p>
+<p>Approved main videos then land in that account's <b>TikTok inbox as drafts</b> twice a day. Open TikTok, add a trending sound, post.</p>
+<a class="b" id="go" href="#">Connect TikTok</a>
+<p><a href="/">← back to the Studio</a></p>
+<script>
+const u=new URL("https://www.tiktok.com/v2/auth/authorize/");
+u.search=new URLSearchParams({client_key:"sbaw702s79wiy486gk",scope:"user.info.basic,video.upload,video.publish",response_type:"code",
+ redirect_uri:"https://guhydijrpxkyclkpbkfr.supabase.co/functions/v1/tiktok",state:Math.random().toString(36).slice(2)}).toString();
+document.getElementById('go').href=u.toString();
+</script></body></html>

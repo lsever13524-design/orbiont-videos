@@ -103,6 +103,7 @@ textarea{width:100%;font:15px/1.4 Inter,sans-serif;border:2px solid var(--line);
 </header>
 <div id="login" hidden style="max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:10px"><h2>Log in</h2><input id="em" type="email" autocomplete="username" placeholder="Email" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" style="font:16px Inter,sans-serif;padding:12px;border:3px solid var(--line);border-radius:14px"><button class="btn ok" id="go">Log in</button><p class="small" id="lmsg"></p></div>
 <div id="inst" hidden style="display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0"><span class="small" id="insttxt">Install Studio as an app</span><span style="display:flex;gap:6px"><button class="btn ok" id="instgo" style="min-height:40px;padding:0 14px">Install</button><button class="btn" id="instx" style="min-height:40px;padding:0 12px" aria-label="Close">✕</button></span></div>
+<div id="ttmsg" hidden style="background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0"></div>
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="review">Review</button>
   <button role="tab" aria-selected="false" data-tab="hooks">Hooks</button>
@@ -207,7 +208,7 @@ const ACC_DEFAULT={youtube:{state:'ok',text:'Connected: Orbiont channel (@Orbion
  facebook:{state:'need',text:'By hand for now. Log in once in the Facebook phone app to clear the selfie check, then Claude can connect it.'}};
 const NAMES={youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook'};
 const PL={ok:'Connected',need:'Needs you',no:'Not set up'};
-function renderAcc(){const a=ACC||ACC_DEFAULT;$('acc').innerHTML=Object.keys(NAMES).map(k=>{const v=a[k]||{state:'no',text:''};const st=['ok','need','no'].includes(v.state)?v.state:'no';return `<div><h3>${NAMES[k]}</h3><span class="pill ${st}">${PL[st]}</span><p style="margin:0">${esc(v.text)}</p></div>`}).join('')}
+function renderAcc(){const a=ACC||ACC_DEFAULT;$('acc').innerHTML=Object.keys(NAMES).map(k=>{const v=a[k]||{state:'no',text:''};const st=['ok','need','no'].includes(v.state)?v.state:'no';return `<div><h3>${NAMES[k]}</h3><span class="pill ${st}">${PL[st]}</span><p style="margin:0">${esc(v.text)}</p></div>`}).join('')+`<div><h3>TikTok</h3><a class="btn ok" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/tiktok.html">Connect TikTok</a></div>`}
 function counts(){const c={all:VIDS.length,pending:0,approved:0,rejected:0,posted:0};VIDS.forEach(v=>{c[v.status||'pending']=(c[v.status||'pending']||0)+1});return c}
 function renderStats(){const c=counts();$('stats').innerHTML=[['all','videos'],['pending','to review'],['approved','approved'],['posted','posted']].map(([k,l])=>`<span class="stat"><b>${c[k]||0}</b>${l}</span>`).join('');
  $('filters').innerHTML=[['all','All'],['pending','To review'],['approved','Approved'],['rejected','Rejected'],['posted','Posted']].map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l} (${c[k]||0})</button>`).join('')}
@@ -249,6 +250,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ract
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){$('insttxt').textContent='Install: tap Share ⬆︎ then "Add to Home Screen"';$('instgo').hidden=true;box.hidden=false}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;box.hidden=false});
  $('instgo').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;box.hidden=true}}catch{}})();
+(()=>{try{const q=new URLSearchParams(location.search),t=q.get('tiktok');if(!t)return;const b=document.getElementById('ttmsg');b.hidden=false;
+ b.textContent=t==='connected'?'TikTok connected: '+(q.get('name')||'')+'. Approved main videos will arrive as drafts in its inbox.':'TikTok did not connect: '+(q.get('why')||'')+'. Try again from Accounts > Connect TikTok.';
+ history.replaceState(null,'','/')}catch{}})();
 function render(){renderStats();renderGrid();renderAcc()}
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['review','hooks','numbers','replies','accounts','machine'].forEach(n=>$('tab-'+n).hidden=n!==t.dataset.tab);return}
