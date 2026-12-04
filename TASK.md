@@ -9,6 +9,9 @@ Composio session id: cold. Never post one video to two IG accounts or two YT cha
    Job {id, niche, title, caption, format, n: index within niche (0/1), yt: niche in (main,gym) and not data.posted.yt, ig: first job of niche and not data.posted.ig}.
    Send post_wb.py with __JOBS__ replaced. Per result: data.posted = old posted + successful {yt, ig} + at (keep the first at).
    status='posted' unless something failed (then keep 'approved'; quotaExceeded on YT → skip YT for the rest of the run).
+2b. DAY RUN ONLY — CAROUSELS: `select id,data from studio_videos where status='approved' and data->>'kind'='carousel' order by decided_at`, max 1 per niche.
+   Jobs {id, niche, title, caption, kind:"carousel", slides: data.slides, n: 0, yt:false, ig:true} → same post_wb.py cell (can share the cell with step 2 jobs).
+   Note: step 2 must EXCLUDE carousels (add `and coalesce(data->>'kind','video')<>'carousel'`).
 3. REPLIES: `select id,data,draft from studio_replies where status='approved'` → reply_wb.py (__REPLIES__=[{rid,platform,account,cid,draft}]) → status 'posted' for ok.
 4. DAY RUN ONLY — ENGAGE: SINCE = `select coalesce(max(updated_at), now()-interval '2 days') from studio_replies` (ISO).
    Send engage_wb.py with __SINCE__ replaced; copy its printed JSON into /home/claude/ov/e.json; `python3 brain.py ingest e.json` → run ingest.sql with execute_sql.

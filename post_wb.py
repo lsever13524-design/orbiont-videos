@@ -9,7 +9,7 @@ def one(j):
     time.sleep(j.get("n", 0) * random.randint(60, 100) + random.randint(0, 20))   # look human: no two posts at once
     r = {"id": j["id"], "niche": j["niche"], "format": j.get("format", "vs_rating"), "title": j["title"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if j.get("kind") == "carousel":   # Instagram carousel: slides are public JPEGs on the Studio site
-        urls = [f"https://orbiont-videos.pages.dev/c/{j['id']}/{i}.jpg" for i in range(1, int(j.get("slides", 7)) + 1)]
+        urls = [f"https://raw.githubusercontent.com/lsever13524-design/orbiont-videos/main/site/c/{j['id']}/{i}.jpg" for i in range(1, int(j.get("slides", 7)) + 1)]
         res, e = run_composio_tool("INSTAGRAM_CREATE_CAROUSEL_CONTAINER", {"ig_user_id": "me", "child_image_urls": urls,
             "caption": j["caption"].replace("orbiontapp.com", "link in bio")}, account=IG[j["niche"]])
         d = (res or {}).get("data", {}); cid = d.get("id") or d.get("creation_id") or (d.get("data") or {}).get("id")
