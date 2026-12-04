@@ -8,7 +8,7 @@ ME = ("orbiontapp", "orbiont.gym", "orbiont.winterarc")
 g = lambda r: (r or {}).get("data", {}) if isinstance(r, dict) else {}
 T = lambda s: dt.datetime.fromisoformat(str(s).replace("Z", "+00:00").replace("+0000", "+00:00"))
 since, cut = T(SINCE), dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)
-acc, igv, com = {}, {}, []
+acc, igv, igs, com = {}, {}, {}, []
 for niche, (a, cid) in YT.items():
     r, e = run_composio_tool("YOUTUBE_GET_CHANNEL_STATISTICS", {"mine": True, "part": "statistics"}, account=a)
     it = g(r).get("items") or g(r).get("channels") or []
@@ -32,18 +32,27 @@ for niche, a in IG.items():
         aft = (m.get("paging") or {}).get("cursors", {}).get("after") if (m.get("paging") or {}).get("next") else None
         if not aft: break
     for it in items: x["likes"] += int(it.get("like_count") or 0); x["comments"] += int(it.get("comments_count") or 0)
+    MET = ["views", "reach", "likes", "comments", "shares", "saved", "ig_reels_avg_watch_time", "reels_skip_rate"]
     def iv(it, a=a):
-        r = g(run_composio_tool("INSTAGRAM_GET_IG_MEDIA_INSIGHTS", {"ig_media_id": it["id"], "metric": ["views"]}, account=a)[0])
-        return sum(int((mm.get("values") or [{}])[0].get("value", 0)) for mm in r.get("data", []) if mm.get("name") == "views")
-    with ThreadPoolExecutor(10) as ex: vs = list(ex.map(iv, items))
+        """all watch + engagement metrics for one post; non-reels don't have watch metrics, so retry without them"""
+        out = {}
+        for mets in (MET, MET[:6]):
+            r, e = run_composio_tool("INSTAGRAM_GET_IG_MEDIA_INSIGHTS", {"ig_media_id": it["id"], "metric": mets}, account=a)
+            for mm in g(r).get("data", []):
+                v = (mm.get("values") or [{}])[0].get("value", 0)
+                if isinstance(v, (int, float)): out[mm.get("name")] = v
+            if out: break
+        return out
+    with ThreadPoolExecutor(10) as ex: st_ = list(ex.map(iv, items))
+    vs = [int(m.get("views", 0)) for m in st_]
     x["views"] = sum(vs); acc["ig_" + niche] = x
     for it, v in zip(items, vs):
-        if T(it["timestamp"]) > cut: igv[it["id"]] = v
+        if T(it["timestamp"]) > cut: igv[it["id"]] = v; igs[it["id"]] = st_[items.index(it)]
     for it in items:
         if T(it["timestamp"]) > cut and it.get("comments_count"):
             r = g(run_composio_tool("INSTAGRAM_GET_IG_MEDIA_COMMENTS", {"ig_media_id": it["id"], "fields": "id,text,username,timestamp,replies"}, account=a)[0])
             for c in r.get("data", []):
                 if c.get("username") not in ME and not (c.get("replies") or {}).get("data") and T(c["timestamp"]) > since:
                     com.append({"cid": c["id"], "platform": "ig", "account": a, "where": "Instagram " + niche, "author": c.get("username", ""), "text": c.get("text", "")[:300]})
-open("/tmp/e.json", "w").write(json.dumps({"accounts": acc, "igv": igv, "comments": com}))
-print(json.dumps({"accounts": acc, "igv": igv, "comments": com}))
+out = {"accounts": acc, "igv": igv, "igs": igs, "comments": com}
+open("/tmp/e.json", "w").write(json.dumps(out)); print(json.dumps(out))

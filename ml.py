@@ -11,7 +11,7 @@ Speed  : scores a post at ~24h (not 48h-14d), learns from YouTube AND Instagram,
 import json, math, random, sys, time, statistics as st
 sys.path.insert(0, "hooklab"); import hooklab as H
 PER = {"main": 4, "gym": 4, "winterarc": 2}
-FORMATS = ["vs_rating", "two_types", "pov_story", "expectation_reality", "rank_up", "when_rig"]
+FORMATS = ["vs_rating", "two_types", "pov_story", "expectation_reality", "rank_up", "when_rig"]   # carousels are scored separately (no watch time)
 LAM, AGE = 2.0, 24.0                     # shrinkage strength, scoring age in hours
 now = time.time()
 def ts(s): return H.parse_iso(s).timestamp() if s else None
@@ -39,18 +39,40 @@ def v_at_age(vh, plat):
     h, v = min(s, key=lambda x: abs(x[0] - AGE))
     return v * (AGE / h) ** 0.5
 
+def quality(d, v):
+    """Instagram watch behaviour -> extra signals (None when the post has no stats yet)
+    watch = avg watch time / video length, skip = share of people who swiped away in the first seconds,
+    eng = (likes + 2 comments + 3 shares + 3 saves) / views"""
+    st_ = d.get("ig_stats") or {}
+    if not st_ or not st_.get("views"): return None
+    secs = float(d.get("seconds") or 25); w = (st_.get("ig_reels_avg_watch_time") or 0) / 1000.0
+    eng = (st_.get("likes", 0) + 2 * st_.get("comments", 0) + 3 * st_.get("shares", 0) + 3 * st_.get("saved", 0)) / max(1, st_["views"])
+    return {"watch": min(1.5, w / secs) if w else None, "skip": (st_.get("reels_skip_rate") / 100.0) if st_.get("reels_skip_rate") is not None else None, "eng": eng}
+
 def samples():
+    """one sample per post per platform. reward = views vs the account's usual (log), plus on Instagram:
+    +1.5 x watch-ratio, -1.0 x skip-rate, +4 x engagement (each vs the account's median). Watch/skip show up within hours,
+    so the machine learns long before view counts settle."""
     out = []
     for r in rows():
         d = r["data"]; vh = d.get("vh") or []
         for plat in ("yt", "ig"):
             v = v_at_age(vh, plat)
             if v is not None:
-                out.append({"acct": plat + "_" + d.get("niche", "main"), "nf": f'{d.get("niche", "main")}|{H.fmt_key(d.get("format")) if d.get("format") not in FORMATS else d["format"]}',
-                            "hook": d.get("hook_pattern") or "none", "y": math.log1p(v)})
+                out.append({"acct": plat + "_" + d.get("niche", "main"), "nf": f'{d.get("niche", "main")}|{d.get("format") if d.get("format") in FORMATS else H.fmt_key(d.get("format"))}',
+                            "hook": d.get("hook_pattern") or "none", "y": math.log1p(v), "q": quality(d, v) if plat == "ig" else None})
     by = {}
-    for s in out: by.setdefault(s["acct"], []).append(s["y"])
-    for s in out: s["r"] = s["y"] - st.median(by[s["acct"]])     # relative to the account's usual
+    for s in out: by.setdefault(s["acct"], []).append(s)
+    for acct, L in by.items():
+        med = lambda k: st.median([x["q"][k] for x in L if x["q"] and x["q"].get(k) is not None] or [0])
+        my, mw, mk, me = st.median([x["y"] for x in L]), med("watch"), med("skip"), med("eng")
+        for s in L:
+            s["r"] = s["y"] - my
+            q = s["q"]
+            if q:
+                if q.get("watch") is not None: s["r"] += 1.5 * (q["watch"] - mw)
+                if q.get("skip") is not None: s["r"] -= 1.0 * (q["skip"] - mk)
+                s["r"] += 4.0 * (q["eng"] - me)
     return out
 
 def fit(S):

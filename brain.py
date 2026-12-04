@@ -68,10 +68,11 @@ if __name__ == "__main__":
         q = lambda s: "'" + str(s).replace("'", "''") + "'"
         sql = [f"insert into studio_kv(key,value) values ('stats',{q(json.dumps(st))}::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now();"]
         if e.get("igv"):
-            vals = ",".join(f"({q(k)},{int(v)})" for k, v in e["igv"].items())
+            igs = e.get("igs", {})
+            vals = ",".join(f"({q(k)},{int(v)},{q(json.dumps(igs.get(k, {})))}::jsonb)" for k, v in e["igv"].items())
             sql.append("update studio_videos s set data = jsonb_set(s.data,'{vh}', coalesce(s.data->'vh','[]'::jsonb) || jsonb_build_array(jsonb_build_array("
-                       "round((extract(epoch from now()-(s.data->'posted'->>'at')::timestamptz)/3600)::numeric,1),'ig',x.v))) "
-                       f"from (values {vals}) as x(id,v) where s.data->'posted'->>'ig' = x.id and s.data->'posted' ? 'at';")
+                       "round((extract(epoch from now()-(s.data->'posted'->>'at')::timestamptz)/3600)::numeric,1),'ig',x.v))) || jsonb_build_object('ig_stats', x.s) "
+                       f"from (values {vals}) as x(id,v,s) where s.data->'posted'->>'ig' = x.id and s.data->'posted' ? 'at';")
         open("ingest.sql", "w").write("\n".join(sql)); print(json.dumps({"total": tot, "missing": st["missing"], "igv": len(e.get("igv", {})), "comments": len(e.get("comments", []))}))
     elif cmd == "report":
         for k, v in sorted(b["arms"].items(), key=lambda kv: -kv[1]["a"] / (kv[1]["a"] + kv[1]["b"])):
