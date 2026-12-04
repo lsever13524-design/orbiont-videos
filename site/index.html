@@ -190,14 +190,16 @@ window.makeDb=()=>({
  doc:p=>{const [c,id]=p.split("/");return{
   onSnapshot:(ok)=>{subs.push(async()=>{const {data}=await SB.from("studio_kv").select("value").eq("key",id).maybeSingle();ok({exists:!!data,data:()=>data&&data.value})});pull()},
   update:async f=>{const row={updated_at:new Date().toISOString()};if(f.status)row.status=f.status;if(f.decidedAt)row.decided_at=f.decidedAt;if("draft"in f)row.draft=f.draft;
-   if("caption"in f){const {data}=await SB.from(TBL[c]).select("data").eq("id",id).single();row.data={...data.data,caption:f.caption}}
+   if("caption"in f&&f.caption!=null){const v=(window.__vids?window.__vids():[]).find(x=>x.id===id);
+     if(v){row.data={...Object.fromEntries(Object.entries(v).filter(([k])=>!['id','status','draft','decidedAt'].includes(k))),caption:f.caption}}
+     else{const {data}=await SB.from(TBL[c]).select("data").eq("id",id).single();row.data={...data.data,caption:f.caption}}}
    const {error}=await SB.from(TBL[c]).update(row).eq("id",id);if(error)throw error;pull()}}}});
 setInterval(()=>{if(!document.hidden)pull()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 </script>
 <script>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const $=id=>document.getElementById(id);
-let VIDS=[],ACC=null,db=null,filter='pending',unsub=[];
+let VIDS=[],ACC=null,db=null,filter='pending',unsub=[];window.__vids=()=>VIDS;
 const ACC_DEFAULT={youtube:{state:'ok',text:'Connected: Orbiont channel (@Orbiontapp). Approved videos get uploaded here.'},
  tiktok:{state:'need',text:'Post by hand with a trending sound. Auto-posting needs your own TikTok developer app.'},
  instagram:{state:'need',text:'By hand for now. Facebook asked for a video selfie, which blocks the connection.'},
@@ -253,7 +255,9 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-copy]')){const txt=card.querySelector('[data-cap]').value;try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied ✓'}catch{e.target.textContent='Select the caption and copy'}return}
  const a=e.target.closest('[data-act]');if(a){if(!db){$('dbnote').hidden=false;return}
   const v=VIDS.find(x=>x.id===id);const next=v.status===a.dataset.act?'pending':a.dataset.act;
-  a.disabled=true;try{await db.doc('videos/'+id).update({status:next,caption:card.querySelector('[data-cap]').value,decidedAt:new Date().toISOString()})}catch(err){$('dbnote').hidden=false;$('dbnote').textContent='Could not save: '+(err&&err.message||err)}a.disabled=false}
+  // instant: change it on screen first, save in the background, undo on error
+  const prev=v.status;v.status=next;v.decidedAt=new Date().toISOString();if(navigator.vibrate)navigator.vibrate(15);render();
+  try{await db.doc('videos/'+id).update({status:next,caption:(card.querySelector('[data-cap]')||{}).value,decidedAt:v.decidedAt})}catch(err){v.status=prev;render();$('dbnote').hidden=false;$('dbnote').textContent='Could not save: '+(err&&err.message||err)}}
 });
 document.addEventListener('change',async e=>{if(!e.target.matches('[data-cap]')||!db)return;const id=e.target.closest('.card').dataset.id;try{await db.doc('videos/'+id).update({caption:e.target.value})}catch{}});
 renderAcc();
