@@ -199,43 +199,43 @@
   "ig_main": {
    "platform": "ig",
    "niche": "main",
-   "views": 7325,
+   "views": 7430,
    "likes": 151,
    "comments": 1,
    "followers": 2,
-   "posts": 68
+   "posts": 71
   },
   "ig_gym": {
    "platform": "ig",
    "niche": "gym",
-   "views": 1290,
+   "views": 1291,
    "likes": 30,
    "comments": 0,
    "followers": 1,
-   "posts": 13
+   "posts": 16
   },
   "ig_winterarc": {
    "platform": "ig",
    "niche": "winterarc",
-   "views": 1503,
+   "views": 1506,
    "likes": 35,
    "comments": 6,
    "followers": 1,
-   "posts": 19
+   "posts": 21
   },
   "yt_main": {
    "platform": "yt",
    "niche": "main",
-   "views": 2313,
+   "views": 2627,
    "followers": 3,
-   "posts": 9
+   "posts": 14
   },
   "yt_gym": {
    "platform": "yt",
    "niche": "gym",
-   "views": 7,
+   "views": 3037,
    "followers": 3,
-   "posts": 4
+   "posts": 8
   }
  },
  "history": [
@@ -246,6 +246,10 @@
   {
    "d": "04.12",
    "total": 12438
+  },
+  {
+   "d": "05.12",
+   "total": 15891
   }
  ]
 }
