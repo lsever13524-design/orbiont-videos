@@ -199,7 +199,7 @@
   "ig_main": {
    "platform": "ig",
    "niche": "main",
-   "views": 7800,
+   "views": 7802,
    "likes": 155,
    "comments": 1,
    "followers": 2,
@@ -208,7 +208,7 @@
   "ig_gym": {
    "platform": "ig",
    "niche": "gym",
-   "views": 1761,
+   "views": 1763,
    "likes": 34,
    "comments": 0,
    "followers": 1,
@@ -226,14 +226,14 @@
   "yt_main": {
    "platform": "yt",
    "niche": "main",
-   "views": 16868,
+   "views": 18645,
    "followers": 16,
    "posts": 24
   },
   "yt_gym": {
    "platform": "yt",
    "niche": "gym",
-   "views": 5945,
+   "views": 7390,
    "followers": 6,
    "posts": 12
   }
@@ -270,6 +270,10 @@
   {
    "d": "10.12",
    "total": 34131
+  },
+  {
+   "d": "11.12",
+   "total": 37357
   }
  ]
 }
