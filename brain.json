@@ -226,14 +226,14 @@
   "yt_main": {
    "platform": "yt",
    "niche": "main",
-   "views": 18645,
+   "views": 18864,
    "followers": 16,
    "posts": 24
   },
   "yt_gym": {
    "platform": "yt",
    "niche": "gym",
-   "views": 7390,
+   "views": 7616,
    "followers": 6,
    "posts": 12
   }
@@ -274,6 +274,10 @@
   {
    "d": "11.12",
    "total": 37357
+  },
+  {
+   "d": "12.12",
+   "total": 37802
   }
  ]
 }
