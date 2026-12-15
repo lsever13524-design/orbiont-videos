@@ -199,7 +199,7 @@
   "ig_main": {
    "platform": "ig",
    "niche": "main",
-   "views": 7804,
+   "views": 7806,
    "likes": 155,
    "comments": 1,
    "followers": 2,
@@ -226,14 +226,14 @@
   "yt_main": {
    "platform": "yt",
    "niche": "main",
-   "views": 18865,
+   "views": 18868,
    "followers": 16,
    "posts": 24
   },
   "yt_gym": {
    "platform": "yt",
    "niche": "gym",
-   "views": 7631,
+   "views": 7641,
    "followers": 6,
    "posts": 12
   }
@@ -286,6 +286,10 @@
   {
    "d": "14.12",
    "total": 37820
+  },
+  {
+   "d": "15.12",
+   "total": 37835
   }
  ]
 }
