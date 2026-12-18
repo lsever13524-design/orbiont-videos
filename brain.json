@@ -199,7 +199,7 @@
   "ig_main": {
    "platform": "ig",
    "niche": "main",
-   "views": 7807,
+   "views": 7808,
    "likes": 155,
    "comments": 1,
    "followers": 2,
@@ -298,6 +298,10 @@
   {
    "d": "17.12",
    "total": 37837
+  },
+  {
+   "d": "18.12",
+   "total": 37838
   }
  ]
 }
